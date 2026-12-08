@@ -1,3 +1,3 @@
 #include "modeleelements.h"
 
-ModeleElements::ModeleElements() {}
+// TODO : implémentation

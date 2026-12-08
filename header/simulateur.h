@@ -7,7 +7,7 @@
  * @author ASSOGBA Jean-Marie, BARRO Lamine
  */
 
-#include "Journal.h"
+#include "journal.h"
 #include "Types.h"
 #include <QDateTime>
 #include <QObject>

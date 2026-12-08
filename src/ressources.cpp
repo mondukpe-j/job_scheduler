@@ -1,3 +1,3 @@
 #include "ressources.h"
 
-Ressources::Ressources() {}
+// TODO : implémentation

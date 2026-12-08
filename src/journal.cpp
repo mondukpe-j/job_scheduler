@@ -1,3 +1,3 @@
 #include "journal.h"
 
-Journal::Journal() {}
+// TODO : implémentation

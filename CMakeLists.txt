@@ -1,37 +1,58 @@
 cmake_minimum_required(VERSION 3.19)
 project(Job_scheduler LANGUAGES CXX)
 
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
 find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets)
 
 qt_standard_project_setup()
 
-qt_add_executable(Job_scheduler
-    WIN32 MACOSX_BUNDLE
-    main.cpp
-    mainwindow.cpp
-    mainwindow.h
-    mainwindow.ui
-    Types.h
-    ressources.h ressources.cpp
-    journal.h journal.cpp
-    planification.h planification.cpp
-    abstracttache.h abstracttache.cpp
-    tache.h tache.cpp
-    tachecomposite.h tachecomposite.cpp
-    dependance.h dependance.cpp
-    chainetaches.h chainetaches.cpp
-    workflow.h workflow.cpp
-    modeleelements.h modeleelements.cpp
-    simulateur.h simulateur.cpp
-    iserialiseur.h iserialiseur.cpp
+# Le fichier .ui est à la racine du projet
+set(CMAKE_AUTOUIC_SEARCH_PATHS ${CMAKE_CURRENT_SOURCE_DIR})
 
-
+# ---------------------------------------------------------------------------
+# Bibliothèque du modèle (classes métier, modèle Qt, simulateur, sauvegarde)
+# Séparée de l'exécutable pour pouvoir être réutilisée par les tests.
+# ---------------------------------------------------------------------------
+qt_add_library(job_scheduler_modele STATIC
+    header/Types.h
+    header/ressources.h      src/ressources.cpp
+    header/journal.h         src/journal.cpp
+    header/planification.h   src/planification.cpp
+    header/abstracttache.h   src/abstracttache.cpp
+    header/tache.h           src/tache.cpp
+    header/tachecomposite.h  src/tachecomposite.cpp
+    header/dependance.h      src/dependance.cpp
+    header/chainetaches.h    src/chainetaches.cpp
+    header/workflow.h        src/workflow.cpp
+    header/modeleelements.h  src/modeleelements.cpp
+    header/simulateur.h      src/simulateur.cpp
+    header/iserialiseur.h    src/iserialiseur.cpp
 )
 
-target_link_libraries(Job_scheduler
-    PRIVATE
-        Qt::Core
-        Qt::Widgets
+target_include_directories(job_scheduler_modele PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/header
+)
+
+target_link_libraries(job_scheduler_modele PUBLIC
+    Qt::Core
+    Qt::Widgets
+)
+
+# ---------------------------------------------------------------------------
+# Application
+# ---------------------------------------------------------------------------
+qt_add_executable(Job_scheduler
+    WIN32 MACOSX_BUNDLE
+    src/main.cpp
+    header/mainwindow.h
+    src/mainwindow.cpp
+    mainwindow.ui
+)
+
+target_link_libraries(Job_scheduler PRIVATE
+    job_scheduler_modele
 )
 
 install(TARGETS Job_scheduler

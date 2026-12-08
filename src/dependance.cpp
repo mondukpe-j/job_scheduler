@@ -1,3 +1,3 @@
 #include "dependance.h"
 
-Dependance::Dependance() {}
+// TODO : implémentation

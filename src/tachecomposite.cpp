@@ -1,3 +1,3 @@
 #include "tachecomposite.h"
 
-TacheComposite::TacheComposite() {}
+// TODO : implémentation

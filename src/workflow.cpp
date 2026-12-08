@@ -1,3 +1,3 @@
 #include "workflow.h"
 
-Workflow::Workflow() {}
+// TODO : implémentation

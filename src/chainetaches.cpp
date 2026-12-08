@@ -1,3 +1,3 @@
 #include "chainetaches.h"
 
-ChaineTaches::ChaineTaches() {}
+// TODO : implémentation

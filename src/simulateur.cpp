@@ -1,3 +1,3 @@
 #include "simulateur.h"
 
-Simulateur::Simulateur() {}
+// TODO : implémentation

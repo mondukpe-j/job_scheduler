@@ -1,3 +1,3 @@
 #include "abstracttache.h"
 
-AbstractTache::AbstractTache() {}
+// TODO : implémentation

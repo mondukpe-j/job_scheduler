@@ -1,3 +1,3 @@
 #include "iserialiseur.h"
 
-ISerialiseur::ISerialiseur() {}
+// TODO : implémentation

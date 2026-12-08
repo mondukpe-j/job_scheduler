@@ -1,3 +1,3 @@
 #include "tache.h"
 
-Tache::Tache() {}
+// TODO : implémentation
