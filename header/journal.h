@@ -26,18 +26,24 @@ struct EntreeJournal {
  */
 class Journal {
 public:
-    Journal() = default;
+    Journal() = default; // Constructeur par défaut qui initialise la liste d'entrées à vide
 
     void ajouterEntree(const QString& message,
                        const QDateTime& heure = QDateTime::currentDateTime());
     void vider();
 
-    const QList<EntreeJournal>& entrees() const;
+    /**
+     * @brief on  utilise  des references  afin  de ne pas  dupliquer
+     * de tres gros  objets  comme le journal  qui  peut  rapidement devenir
+     * volumineux ,  et  const permet  ici  de bloquer l'accès  à l'écriture  des
+     *  objets référencés
+     */
+    const QList<EntreeJournal>& getEntrees() const;
     QString texteComplet() const;
     bool estVide() const;
 
 private:
-    QList<EntreeJournal> m_entrees;
+    QList<EntreeJournal> listEntrees;
 };
 
 #endif // JOURNAL_H
