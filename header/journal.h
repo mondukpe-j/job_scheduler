@@ -28,17 +28,16 @@ class Journal {
 public:
     Journal() = default; // Constructeur par défaut qui initialise la liste d'entrées à vide
 
-    //on  utilise  des references  afin  de ne pas  dupliquer  
-    //de tres gros  objets  comme le journal  qui  peut  rapidement
-    //devenir volumineux ,  et  const permet  ici  de bloquer
-    //l'accès  à l'écriture  des objets référencés
-
-    /*Description des méthodes dasn le fichier Journal.cpp*/
-    
     void ajouterEntree(const QString& message,
                        const QDateTime& heure = QDateTime::currentDateTime());
     void vider();
 
+    /**
+     * @brief on  utilise  des references  afin  de ne pas  dupliquer
+     * de tres gros  objets  comme le journal  qui  peut  rapidement devenir
+     * volumineux ,  et  const permet  ici  de bloquer l'accès  à l'écriture  des
+     *  objets référencés
+     */
     const QList<EntreeJournal>& getEntrees() const;
     QString texteComplet() const;
     bool estVide() const;
