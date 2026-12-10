@@ -36,6 +36,7 @@ qt_add_library(job_scheduler_modele STATIC
     header/modeleelements.h  src/modeleelements.cpp
     header/simulateur.h      src/simulateur.cpp
     header/iserialiseur.h    src/iserialiseur.cpp
+    src/Types.cpp
 )
 
 target_include_directories(job_scheduler_modele PUBLIC
