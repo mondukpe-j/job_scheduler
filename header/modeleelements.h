@@ -44,21 +44,17 @@ public:
     ~ModeleElements() override = default;
 
     // Interface QAbstractItemModel
-    QModelIndex index(int row, int column,
-                      const QModelIndex& parent = QModelIndex()) const override;
+    QModelIndex index(int row, int column, const QModelIndex& parent = QModelIndex()) const override;
     QModelIndex parent(const QModelIndex& child) const override;
     int rowCount(const QModelIndex& parent = QModelIndex()) const override;
     int columnCount(const QModelIndex& parent = QModelIndex()) const override;
     QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
-    bool setData(const QModelIndex& index, const QVariant& value,
-                 int role = Qt::EditRole) override;
+    bool setData(const QModelIndex& index, const QVariant& value, int role = Qt::EditRole) override;
     Qt::ItemFlags flags(const QModelIndex& index) const override;
-    QVariant headerData(int section, Qt::Orientation orientation,
-                        int role = Qt::DisplayRole) const override;
+    QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override;
 
     // Opérations métier du diagramme
-    bool ajouterTache(std::unique_ptr<AbstractTache> element,
-                      const QModelIndex& parentIndex = QModelIndex());
+    bool ajouterTache(std::unique_ptr<AbstractTache> element, const QModelIndex& parentIndex = QModelIndex());
     bool supprimerTache(const QString& id);
     QList<AbstractTache*> rechercher(const QString& titre) const;
     bool contientCycle() const;
@@ -81,10 +77,11 @@ signals:
 
 private:
     AbstractTache* trouverParIdRecursif(AbstractTache* courant, const QString& id) const;
-    void rechercherRecursif(AbstractTache* courant, const QString& titre,
-                            QList<AbstractTache*>& resultats) const;
+    void rechercherRecursif(AbstractTache* courant, const QString& titre, QList<AbstractTache*>& resultats) const;
     bool contientCycleRecursif(const AbstractTache* courant) const;
 
+    /* m_taches contient uniquement les taches racines.
+     * Les tâches contenues par une tâche composites sont uniquement détenues par celle dernière.*/
     std::vector<std::unique_ptr<AbstractTache>> m_taches;
 };
 #endif // MODELEELEMENTS_H

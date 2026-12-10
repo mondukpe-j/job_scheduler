@@ -1,3 +1,325 @@
 #include "modeleelements.h"
+#include "workflow.h"
 
 // TODO : implémentation
+
+ModeleElements::ModeleElements(QObject *parent) : QAbstractItemModel(parent)
+{
+
+}
+
+QModelIndex ModeleElements::index(int row, int column, const QModelIndex &parent) const
+{
+    if (!hasIndex(row, column, parent)) {
+        return QModelIndex();
+    }
+
+    AbstractTache* enfant = nullptr;
+
+    if (!parent.isValid())
+        enfant = m_taches[static_cast<std::size_t>(row)].get();
+    else
+    {
+        auto* parentComposite = dynamic_cast<TacheComposite*>(elementDepuisIndex(parent));
+        if (!parentComposite)
+            return QModelIndex();
+
+        enfant = parentComposite->enfantAt(row);
+    }
+
+    if (!enfant)
+        return QModelIndex();
+
+    return createIndex(row, column, enfant);
+}
+
+QModelIndex ModeleElements::parent(const QModelIndex &child) const
+{
+    auto* parent = static_cast<AbstractTache*>(child.internalPointer());
+    if (!parent)
+        return QModelIndex();
+
+    return indexDepuisElement(parent, child.column());
+}
+
+QVariant ModeleElements::data(const QModelIndex& index, int role) const {
+    const AbstractTache* element = elementDepuisIndex(index);
+    if (!element)
+        return QVariant();
+
+    if (role == Qt::DisplayRole)
+        switch (index.column())
+        {
+        case ColTitre:
+            return element->titre();
+        case ColType:
+            return element->typeElement();
+        case ColEtat:
+            return etatVersChaine(element->getEtat());
+        case ColProgression:
+            return QString("%1 %").arg(element->getProgression(), 0, 'f', 0);
+        case ColEcheance:
+            return element->echeance().toString("dd/MM/yyyy HH:mm");
+        default:
+            return QVariant();
+        }
+
+    return QVariant();
+}
+
+bool ModeleElements::setData(const QModelIndex &index, const QVariant &value, int role)
+{
+
+    if (!index.isValid() || role != Qt::EditRole) {
+        return false;
+    }
+
+    AbstractTache* element = elementDepuisIndex(index);
+    if (!element) {
+        return false;
+    }
+
+    switch (index.column())
+    {
+    case ColTitre:
+        const QString nouveauTitre = value.toString().trimmed();
+        // Contrôle de saisie côté modèle : on refuse un titre vide ou inchangé
+        if (nouveauTitre.isEmpty() || nouveauTitre == element->titre()) {
+            return false;
+        }
+        element->setTitre(nouveauTitre);
+        emit dataChanged(index, index, {Qt::DisplayRole, Qt::EditRole});
+        break;
+
+    case ColEtat:
+        Etat nouvelEtat;
+        if (value.typeId() == qMetaTypeId<Etat>()) {
+            // Cas d'un délégué QComboBox renvoyant directement l'enum
+            nouvelEtat = value.value<Etat>();
+        } else {
+            // Cas d'une édition par texte (ex. "En cours")
+            nouvelEtat = chaineVersEtat(value.toString());
+        }
+
+        if (nouvelEtat == element->getEtat()) {
+            return false;
+        }
+        element->setEtat(nouvelEtat);
+        // Un changement d'état peut impacter la progression et les parents composites
+        notifierModification(element);
+        break;
+
+    case ColEcheance:
+        QDateTime nouvelleEcheance;
+        if (value.typeId() == QMetaType::QDateTime) {
+            nouvelleEcheance = value.toDateTime();
+        } else {
+            nouvelleEcheance = QDateTime::fromString(value.toString().trimmed(),
+                                                     "dd/MM/yyyy HH:mm");
+        }
+
+        if (!nouvelleEcheance.isValid() || nouvelleEcheance == element->echeance()) {
+            return false;
+        }
+        element->setEcheance(nouvelleEcheance);
+        emit dataChanged(index, index, {Qt::DisplayRole, Qt::EditRole, RoleEstEnRetard});
+        break;
+
+    case ColType:
+    case ColProgression:
+    default:
+        // Colonnes calculées ou structurelles : non éditables
+        return false;
+    }
+
+    emit modeleModifie();
+    return true;
+}
+
+int ModeleElements::rowCount(const QModelIndex& parent) const {
+    if (parent.column() > 0)
+        return 0;
+
+    if (!parent.isValid())
+        return static_cast<int>(m_taches.size());
+
+    const auto* composite = dynamic_cast<const TacheComposite*>(elementDepuisIndex(parent));
+    return composite ? composite->nombreEnfants() : 0;
+}
+
+int ModeleElements::columnCount(const QModelIndex& parent) const {
+    return NbColonnes;
+}
+
+bool ModeleElements::ajouterTache(std::unique_ptr<AbstractTache> element, const QModelIndex &parentIndex)
+{
+    if (!element)
+        return false;
+
+    if (!parentIndex.isValid())
+    {
+        // Insertion à la racine : la future ligne sera à la fin du vecteur
+        const int nouvelleLigne = static_cast<int>(m_taches.size());
+
+        beginInsertRows(QModelIndex(), nouvelleLigne, nouvelleLigne);
+        element->setParent(nullptr);
+        m_taches.push_back(std::move(element));
+        endInsertRows();
+        return true;
+    }
+
+    // Insertion dans une TacheComposite (Chaîne ou Workflow)
+    auto* composite = dynamic_cast<TacheComposite*>(elementDepuisIndex(parentIndex));
+    if (!composite)
+        return false; // On ne peut pas ajouter d'enfant à une simple Tache
+
+    const int nouvelleLigne = composite->nombreEnfants();
+
+    beginInsertRows(parentIndex, nouvelleLigne, nouvelleLigne);
+    composite->ajouterElement(std::move(element));
+    endInsertRows();
+    return true;
+}
+
+bool ModeleElements::supprimerTache(const QString& id)
+{
+    AbstractTache* cible = trouverParId(id);
+    if (!cible)
+        return false;
+
+    QModelIndex indexCible = indexDepuisElement(cible);
+    QModelIndex indexParent = indexCible.parent();
+    const int ligne = indexCible.row();
+
+    // 1. Prévenir Qt AVANT la destruction du unique_ptr
+    beginRemoveRows(indexParent, ligne, ligne);
+
+    // 2. Détruire réellement l'objet (et nettoyer les dépendances si Workflow)
+    if (TacheComposite* parentComposite = cible->parent())
+        parentComposite->supprimerElement(cible);
+    else
+        m_taches.erase(m_taches.begin() + ligne);
+
+    // 3. Confirmer à Qt que le conteneur est à jour
+    endRemoveRows();
+    return true;
+}
+
+AbstractTache *ModeleElements::elementDepuisIndex(const QModelIndex &index) const
+{
+    if (index.isValid())
+        return static_cast<AbstractTache*>(index.internalPointer());
+
+    return nullptr;
+}
+
+QModelIndex ModeleElements::indexDepuisElement(const AbstractTache *element, int colonne) const
+{
+    if (!element || colonne < 0 || colonne >= NbColonnes)
+        return QModelIndex();
+
+    int ligne = -1;
+
+    if (const TacheComposite* parentComposite = element->parent()) {
+        // Cas 1 : l'élément est un enfant d'une Chaîne ou d'un Workflow
+        ligne = parentComposite->indexDeEnfant(element);
+    }
+    else
+    {
+        // Cas 2 : l'élément est une racine stockée dans m_taches
+        auto it = std::find_if(m_taches.begin(), m_taches.end(),
+                               [element](const std::unique_ptr<AbstractTache>& t) {
+                                   return t.get() == element;
+                               });
+        if (it != m_taches.end())
+            ligne = static_cast<int>(std::distance(m_taches.begin(), it));
+    }
+
+    if (ligne < 0)
+        return QModelIndex(); // Sécurité : élément absent du modèle
+
+    return createIndex(ligne, colonne, element);
+}
+
+AbstractTache *ModeleElements::trouverParId(const QString &id) const
+{
+    if (id.isEmpty()) {
+        return nullptr;
+    }
+
+    for (const auto& racine : m_taches)
+        if (AbstractTache* trouve = trouverParIdRecursif(racine.get(), id))
+            return trouve; // Arrêt immédiat dès que l'élément est trouvé
+
+    return nullptr;
+}
+
+AbstractTache* ModeleElements::trouverParIdRecursif(AbstractTache* courant, const QString& id) const
+{
+    if (!courant)
+        return nullptr;
+
+    if (courant->id() == id)
+        return courant;
+
+    // Si le nœud est un conteneur (Chaîne ou Workflow), on explore ses enfants
+    if (auto* composite = dynamic_cast<TacheComposite*>(courant))
+        for (const auto& enfant : composite->enfants())
+            if (AbstractTache* trouve = trouverParIdRecursif(enfant.get(), id))
+                return trouve;
+
+    return nullptr;
+}
+
+QList<AbstractTache*> ModeleElements::rechercher(const QString& titre) const
+{
+    QList<AbstractTache*> resultats;
+    if (titre.isEmpty())
+        return resultats;
+
+    for (const auto& racine : m_taches)
+        rechercherRecursif(racine.get(), titre, resultats);
+
+    return resultats;
+}
+
+void ModeleElements::rechercherRecursif(AbstractTache* courant, const QString& titre, QList<AbstractTache*>& resultats) const
+{
+    if (!courant)
+        return;
+
+    if (courant->titre().contains(titre, Qt::CaseInsensitive))
+        resultats.append(courant);
+
+    // Contrairement à trouverParId, on continue toujours la descente :
+    // un enfant peut aussi correspondre au titre recherché.
+    if (auto* composite = dynamic_cast<TacheComposite*>(courant))
+        for (const auto& enfant : composite->enfants())
+            rechercherRecursif(enfant.get(), titre, resultats);
+}
+
+bool ModeleElements::contientCycle() const
+{
+    for (const auto& racine : m_taches)
+        if (contientCycleRecursif(racine.get()))
+            return true;
+
+    return false;
+}
+
+bool ModeleElements::contientCycleRecursif(const AbstractTache *courant) const
+{
+    if (!courant)
+        return false;
+
+    if (const auto* workflow = dynamic_cast<const Workflow*>(courant))
+        if (workflow->contientCycle())
+            return true;
+
+    if (const auto* composite = dynamic_cast<const TacheComposite*>(courant))
+        for (const auto& enfant : composite->enfants())
+            if (contientCycleRecursif(enfant.get()))
+                return true;
+
+    return false;
+}
