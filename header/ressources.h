@@ -17,21 +17,26 @@ class Ressources {
 public:
     Ressources(int nombreMachines = 1,
                int nombreCoeurs = 1,
-               Duration tempsMaximal = Duration{3600});
+               Duration tempsMaximal = Duration{1200}); // 20 minutes par défaut
+    /*les retours  des setters  ont  ete  changés de void à  bool
+    afin  de savoir  si l'opération a réussi , sachant  
+    qu'on  fai t ujn  test sur la validité des arguments*/
 
-    int nombreMachines() const;
-    void setNombreMachines(int nombreMachines);
+    // Getters et Setters nombre de machines, nombre de coeurs et temps maximal
+    int getNombreMachines() const;
+    bool setNombreMachines(int nombreMachines);
+    
 
-    int nombreCoeurs() const;
-    void setNombreCoeurs(int nombreCoeurs);
+    int getNombreCoeurs() const;
+    bool setNombreCoeurs(int nombreCoeurs);
 
-    Duration tempsMaximal() const;
-    void setTempsMaximal(Duration tempsMaximal);
+    Duration getTempsMaximal() const;
+    bool setTempsMaximal(Duration tempsMaximal);
 
 private:
-    int m_nombreMachines;
-    int m_nombreCoeurs;
-    Duration m_tempsMaximal;
+    int nombreMachines = 1;
+    int nombreCoeurs = 1;
+    Duration tempsMaximal = Duration{1200}; // 20 minutes par défaut
 };
 
 #endif // RESSOURCES_H
