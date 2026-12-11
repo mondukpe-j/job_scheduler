@@ -18,16 +18,16 @@ class Planification {
 public:
     Planification(TypePlanification type = TypePlanification::PONCTUELLE,
                   const QDateTime& dateDebut = QDateTime::currentDateTime(),
-                  Duration frequence = Duration{0});
+                  Duration frequence = Duration{0}, int nbExecPrevues = 1);
 
-    TypePlanification type() const;
+    TypePlanification gettype() const;
     void setType(TypePlanification type);
 
-    QDateTime dateDebut() const;
+    QDateTime getdateDebut() const;
     void setDateDebut(const QDateTime& dateDebut);
 
-    Duration frequence() const;
-    void setFrequence(Duration frequence);
+    Duration getfrequence() const;
+    bool setFrequence(Duration frequence);
 
     /**
      * @brief Calcule la prochaine date d'exécution à partir d'une date de référence.
@@ -41,10 +41,24 @@ public:
      */
     bool estDue(const QDateTime& dateRef = QDateTime::currentDateTime()) const;
 
+    int getNbExecPrevues() const;  // Méthode pour obtenir le nombre d'exécutions prévues
+    int getNbExecutions() const;  // Méthode pour obtenir le nombre d'exécutions effectuées
+
+    bool setNbExecPrevues(int nb);  // Méthode pour définir le nombre d'exécutions prévues
+
+    void saveExecution();  // Méthode pour enregistrer une exécution
+
+    void reinitExec();  // Méthode pour réinitialiser le compteur d'exécutions
+
+    bool estTerminee() const;  // Méthode pour verifier si la planification est terminée (pour les planifications récurrentes)
+
 private:
-    TypePlanification m_type;
-    QDateTime m_dateDebut;
-    Duration m_frequence;
+    TypePlanification type = TypePlanification::PONCTUELLE;
+    QDateTime dateDebut = QDateTime::currentDateTime();
+    Duration frequence = Duration{0};
+    //attributs ajoutés pour la gestion des planifications récurrentes
+    int nbExecPrevues = 1;  // Nombre d'exécutions prévues pour les planifications récurrentes
+    int nbExecutions = 0;  // Nombre d'exécutions effectuées pour les planifications récurrentes
 };
 
 #endif // PLANIFICATION_H
