@@ -6,93 +6,743 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>800</width>
-    <height>600</height>
+    <width>1280</width>
+    <height>780</height>
    </rect>
   </property>
+  <property name="minimumSize">
+   <size>
+    <width>960</width>
+    <height>600</height>
+   </size>
+  </property>
   <property name="windowTitle">
-   <string>MainWindow</string>
+   <string>Gestionnaire de tâches (Job Scheduler)</string>
   </property>
   <widget class="QWidget" name="centralwidget">
-   <layout class="QHBoxLayout" name="horizontalLayout_2">
+   <layout class="QVBoxLayout" name="verticalLayoutCentral">
+    <property name="leftMargin">
+     <number>6</number>
+    </property>
+    <property name="topMargin">
+     <number>6</number>
+    </property>
+    <property name="rightMargin">
+     <number>6</number>
+    </property>
+    <property name="bottomMargin">
+     <number>6</number>
+    </property>
     <item>
-     <widget class="QWidget" name="widget" native="true">
-      <layout class="QVBoxLayout" name="verticalLayout_4">
-       <item>
-        <widget class="QLineEdit" name="lineEdit"/>
-       </item>
-       <item>
-        <widget class="QTreeView" name="treeView"/>
-       </item>
-      </layout>
+     <widget class="QSplitter" name="splitterCentral">
+      <property name="orientation">
+       <enum>Qt::Horizontal</enum>
+      </property>
+      <property name="handleWidth">
+       <number>6</number>
+      </property>
+      <property name="childrenCollapsible">
+       <bool>false</bool>
+      </property>
+
+      <!-- 1. Panneau gauche : Navigation -->
+      <widget class="QWidget" name="panelNavigation">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Preferred" vsizetype="Expanding">
+         <horstretch>2</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>220</width>
+         <height>0</height>
+        </size>
+       </property>
+       <layout class="QVBoxLayout" name="verticalLayoutNavigation">
+        <property name="spacing">
+         <number>6</number>
+        </property>
+        <property name="leftMargin">
+         <number>0</number>
+        </property>
+        <property name="topMargin">
+         <number>0</number>
+        </property>
+        <property name="rightMargin">
+         <number>0</number>
+        </property>
+        <property name="bottomMargin">
+         <number>0</number>
+        </property>
+        <item>
+         <widget class="QLabel" name="lblNavigation">
+          <property name="font">
+           <font>
+            <bold>true</bold>
+           </font>
+          </property>
+          <property name="text">
+           <string>Navigation</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLineEdit" name="lineEditRecherche">
+          <property name="placeholderText">
+           <string>Rechercher une tâche, chaîne ou workflow...</string>
+          </property>
+          <property name="clearButtonEnabled">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QTreeView" name="treeViewNavigation">
+          <property name="editTriggers">
+           <set>QAbstractItemView::DoubleClicked|QAbstractItemView::EditKeyPressed</set>
+          </property>
+          <property name="alternatingRowColors">
+           <bool>true</bool>
+          </property>
+          <property name="selectionBehavior">
+           <enum>QAbstractItemView::SelectRows</enum>
+          </property>
+          <property name="animated">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+
+      <!-- 2. Panneau central : Visualisation graphique -->
+      <widget class="QWidget" name="panelVisualisation">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+         <horstretch>4</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>340</width>
+         <height>0</height>
+        </size>
+       </property>
+       <layout class="QVBoxLayout" name="verticalLayoutVisualisation">
+        <property name="spacing">
+         <number>6</number>
+        </property>
+        <property name="leftMargin">
+         <number>0</number>
+        </property>
+        <property name="topMargin">
+         <number>0</number>
+        </property>
+        <property name="rightMargin">
+         <number>0</number>
+        </property>
+        <property name="bottomMargin">
+         <number>0</number>
+        </property>
+        <item>
+         <layout class="QHBoxLayout" name="horizontalLayoutVisuHeader">
+          <item>
+           <widget class="QLabel" name="lblVisualisation">
+            <property name="font">
+             <font>
+              <bold>true</bold>
+             </font>
+            </property>
+            <property name="text">
+             <string>Visualisation</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <spacer name="horizontalSpacerVisu">
+            <property name="orientation">
+             <enum>Qt::Horizontal</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>40</width>
+              <height>20</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+          <item>
+           <widget class="QToolButton" name="btnZoomOut">
+            <property name="toolTip">
+             <string>Zoom arrière</string>
+            </property>
+            <property name="text">
+             <string>-</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QToolButton" name="btnZoomReset">
+            <property name="toolTip">
+             <string>Réinitialiser le zoom</string>
+            </property>
+            <property name="text">
+             <string>100%</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QToolButton" name="btnZoomIn">
+            <property name="toolTip">
+             <string>Zoom avant</string>
+            </property>
+            <property name="text">
+             <string>+</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </item>
+        <item>
+         <widget class="QGraphicsView" name="graphicsViewVisualisation">
+          <property name="dragMode">
+           <enum>QGraphicsView::ScrollHandDrag</enum>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+
+      <!-- 3. Panneau droit : Propriétés (4 onglets) -->
+      <widget class="QWidget" name="panelProprietes">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Preferred" vsizetype="Expanding">
+         <horstretch>3</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>280</width>
+         <height>0</height>
+        </size>
+       </property>
+       <layout class="QVBoxLayout" name="verticalLayoutProprietes">
+        <property name="spacing">
+         <number>6</number>
+        </property>
+        <property name="leftMargin">
+         <number>0</number>
+        </property>
+        <property name="topMargin">
+         <number>0</number>
+        </property>
+        <property name="rightMargin">
+         <number>0</number>
+        </property>
+        <property name="bottomMargin">
+         <number>0</number>
+        </property>
+        <item>
+         <widget class="QLabel" name="lblProprietes">
+          <property name="font">
+           <font>
+            <bold>true</bold>
+           </font>
+          </property>
+          <property name="text">
+           <string>Propriétés</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QTabWidget" name="tabWidgetProprietes">
+          <property name="currentIndex">
+           <number>0</number>
+          </property>
+
+          <!-- Onglet 1 : Général -->
+          <widget class="QWidget" name="tabGeneral">
+           <attribute name="title">
+            <string>Général</string>
+           </attribute>
+           <layout class="QFormLayout" name="formLayoutGeneral">
+            <property name="horizontalSpacing">
+             <number>10</number>
+            </property>
+            <property name="verticalSpacing">
+             <number>8</number>
+            </property>
+            <item row="0" column="0">
+             <widget class="QLabel" name="lblId">
+              <property name="text">
+               <string>ID :</string>
+              </property>
+             </widget>
+            </item>
+            <item row="0" column="1">
+             <widget class="QLineEdit" name="lineEditId">
+              <property name="readOnly">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="0">
+             <widget class="QLabel" name="lblType">
+              <property name="text">
+               <string>Type :</string>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="1">
+             <widget class="QLineEdit" name="lineEditType">
+              <property name="readOnly">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="0">
+             <widget class="QLabel" name="lblTitre">
+              <property name="text">
+               <string>Titre :</string>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="1">
+             <widget class="QLineEdit" name="lineEditTitre"/>
+            </item>
+            <item row="3" column="0">
+             <widget class="QLabel" name="lblDescription">
+              <property name="text">
+               <string>Description :</string>
+              </property>
+             </widget>
+            </item>
+            <item row="3" column="1">
+             <widget class="QPlainTextEdit" name="plainTextDescription">
+              <property name="maximumSize">
+               <size>
+                <width>16777215</width>
+                <height>90</height>
+               </size>
+              </property>
+             </widget>
+            </item>
+            <item row="4" column="0">
+             <widget class="QLabel" name="lblEtat">
+              <property name="text">
+               <string>État :</string>
+              </property>
+             </widget>
+            </item>
+            <item row="4" column="1">
+             <widget class="QComboBox" name="comboBoxEtat">
+              <item>
+               <property name="text">
+                <string>En attente</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>En cours</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Réussie</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Échouée</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Annulée</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Ignorée</string>
+               </property>
+              </item>
+             </widget>
+            </item>
+            <item row="5" column="0">
+             <widget class="QLabel" name="lblEcheance">
+              <property name="text">
+               <string>Échéance :</string>
+              </property>
+             </widget>
+            </item>
+            <item row="5" column="1">
+             <widget class="QDateTimeEdit" name="dateTimeEcheance">
+              <property name="displayFormat">
+               <string>dd/MM/yyyy HH:mm:ss</string>
+              </property>
+              <property name="calendarPopup">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+            <item row="6" column="0">
+             <widget class="QLabel" name="lblProgression">
+              <property name="text">
+               <string>Progression :</string>
+              </property>
+             </widget>
+            </item>
+            <item row="6" column="1">
+             <widget class="QProgressBar" name="progressBarProgression">
+              <property name="value">
+               <number>0</number>
+              </property>
+             </widget>
+            </item>
+            <item row="7" column="0">
+             <widget class="QLabel" name="lblCommande">
+              <property name="text">
+               <string>Commande :</string>
+              </property>
+             </widget>
+            </item>
+            <item row="7" column="1">
+             <widget class="QLineEdit" name="lineEditCommande"/>
+            </item>
+            <item row="8" column="0">
+             <widget class="QLabel" name="lblDureePrevue">
+              <property name="text">
+               <string>Durée prévue :</string>
+              </property>
+             </widget>
+            </item>
+            <item row="8" column="1">
+             <widget class="QTimeEdit" name="timeEditDureePrevue">
+              <property name="displayFormat">
+               <string>HH:mm:ss</string>
+              </property>
+             </widget>
+            </item>
+            <item row="9" column="0">
+             <widget class="QLabel" name="lblCodeRetour">
+              <property name="text">
+               <string>Code retour :</string>
+              </property>
+             </widget>
+            </item>
+            <item row="9" column="1">
+             <widget class="QLineEdit" name="lineEditCodeRetour">
+              <property name="readOnly">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+
+          <!-- Onglet 2 : Planification -->
+          <widget class="QWidget" name="tabPlanification">
+           <attribute name="title">
+            <string>Planification</string>
+           </attribute>
+           <layout class="QFormLayout" name="formLayoutPlanification">
+            <property name="horizontalSpacing">
+             <number>10</number>
+            </property>
+            <property name="verticalSpacing">
+             <number>8</number>
+            </property>
+            <item row="0" column="0">
+             <widget class="QLabel" name="lblTypePlanification">
+              <property name="text">
+               <string>Type :</string>
+              </property>
+             </widget>
+            </item>
+            <item row="0" column="1">
+             <widget class="QComboBox" name="comboBoxTypePlanification">
+              <item>
+               <property name="text">
+                <string>Ponctuelle</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Récurrente</string>
+               </property>
+              </item>
+             </widget>
+            </item>
+            <item row="1" column="0">
+             <widget class="QLabel" name="lblDateDebut">
+              <property name="text">
+               <string>Date de début :</string>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="1">
+             <widget class="QDateTimeEdit" name="dateTimeDebut">
+              <property name="displayFormat">
+               <string>dd/MM/yyyy HH:mm:ss</string>
+              </property>
+              <property name="calendarPopup">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="0">
+             <widget class="QLabel" name="lblFrequence">
+              <property name="text">
+               <string>Fréquence :</string>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="1">
+             <widget class="QTimeEdit" name="timeEditFrequence">
+              <property name="displayFormat">
+               <string>HH:mm:ss</string>
+              </property>
+             </widget>
+            </item>
+            <item row="3" column="0">
+             <widget class="QLabel" name="lblProchaineExecution">
+              <property name="text">
+               <string>Prochaine exécution :</string>
+              </property>
+             </widget>
+            </item>
+            <item row="3" column="1">
+             <widget class="QDateTimeEdit" name="dateTimeProchaineExecution">
+              <property name="readOnly">
+               <bool>true</bool>
+              </property>
+              <property name="displayFormat">
+               <string>dd/MM/yyyy HH:mm:ss</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+
+          <!-- Onglet 3 : Ressources -->
+          <widget class="QWidget" name="tabRessources">
+           <attribute name="title">
+            <string>Ressources</string>
+           </attribute>
+           <layout class="QFormLayout" name="formLayoutRessources">
+            <property name="horizontalSpacing">
+             <number>10</number>
+            </property>
+            <property name="verticalSpacing">
+             <number>8</number>
+            </property>
+            <item row="0" column="0">
+             <widget class="QLabel" name="lblNombreMachines">
+              <property name="text">
+               <string>Nombre de machines :</string>
+              </property>
+             </widget>
+            </item>
+            <item row="0" column="1">
+             <widget class="QSpinBox" name="spinBoxNombreMachines">
+              <property name="minimum">
+               <number>1</number>
+              </property>
+              <property name="maximum">
+               <number>1024</number>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="0">
+             <widget class="QLabel" name="lblNombreCoeurs">
+              <property name="text">
+               <string>Nombre de cœurs :</string>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="1">
+             <widget class="QSpinBox" name="spinBoxNombreCoeurs">
+              <property name="minimum">
+               <number>1</number>
+              </property>
+              <property name="maximum">
+               <number>4096</number>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="0">
+             <widget class="QLabel" name="lblTempsMaximal">
+              <property name="text">
+               <string>Temps maximal :</string>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="1">
+             <widget class="QTimeEdit" name="timeEditTempsMaximal">
+              <property name="displayFormat">
+               <string>HH:mm:ss</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+
+          <!-- Onglet 4 : Journal -->
+          <widget class="QWidget" name="tabJournal">
+           <attribute name="title">
+            <string>Journal</string>
+           </attribute>
+           <layout class="QVBoxLayout" name="verticalLayoutJournal">
+            <property name="spacing">
+             <number>6</number>
+            </property>
+            <item>
+             <widget class="QTableWidget" name="tableWidgetJournal">
+              <property name="editTriggers">
+               <set>QAbstractItemView::NoEditTriggers</set>
+              </property>
+              <property name="alternatingRowColors">
+               <bool>true</bool>
+              </property>
+              <property name="selectionBehavior">
+               <enum>QAbstractItemView::SelectRows</enum>
+              </property>
+              <attribute name="horizontalHeaderStretchLastSection">
+               <bool>true</bool>
+              </attribute>
+              <column>
+               <property name="text">
+                <string>Heure</string>
+               </property>
+              </column>
+              <column>
+               <property name="text">
+                <string>Message</string>
+               </property>
+              </column>
+             </widget>
+            </item>
+            <item>
+             <layout class="QHBoxLayout" name="horizontalLayoutJournalActions">
+              <item>
+               <spacer name="horizontalSpacerJournal">
+                <property name="orientation">
+                 <enum>Qt::Horizontal</enum>
+                </property>
+                <property name="sizeHint" stdset="0">
+                 <size>
+                  <width>40</width>
+                  <height>20</height>
+                 </size>
+                </property>
+               </spacer>
+              </item>
+              <item>
+               <widget class="QPushButton" name="btnEffacerJournal">
+                <property name="text">
+                 <string>Effacer</string>
+                </property>
+               </widget>
+              </item>
+             </layout>
+            </item>
+           </layout>
+          </widget>
+         </widget>
+        </item>
+       </layout>
+      </widget>
      </widget>
-    </item>
-    <item>
-     <widget class="QGraphicsView" name="graphicsView"/>
     </item>
    </layout>
   </widget>
+
+  <!-- QMenuBar -->
   <widget class="QMenuBar" name="menubar">
-   <widget class="QMenu" name="menuFile">
+   <property name="geometry">
+    <rect>
+     <x>0</x>
+     <y>0</y>
+     <width>1280</width>
+     <height>22</height>
+    </rect>
+   </property>
+   <widget class="QMenu" name="menuFichier">
     <property name="title">
-     <string>Fichier</string>
+     <string>&amp;Fichier</string>
     </property>
     <addaction name="actionNouveau"/>
     <addaction name="actionOuvrir"/>
-    <addaction name="actionSauvegarder"/>
-    <addaction name="actionSauvegarder_tous"/>
-    <addaction name="actionR_cents"/>
+    <addaction name="actionEnregistrer"/>
+    <addaction name="actionExporterJSON"/>
+    <addaction name="separator"/>
+    <addaction name="actionQuitter"/>
    </widget>
-   <widget class="QMenu" name="menuEdit">
+   <widget class="QMenu" name="menuEdition">
     <property name="title">
-     <string>Edition</string>
+     <string>&amp;Édition</string>
     </property>
-    <addaction name="actionTache"/>
-    <addaction name="actionChaine_de_tache"/>
-    <addaction name="actionWorkflow"/>
-    <addaction name="actionLier_d_pendance"/>
-    <addaction name="actionSuprimer"/>
-    <addaction name="actionUndo"/>
-    <addaction name="actionRedo"/>
-    <addaction name="actionCouper"/>
-    <addaction name="actionCopier"/>
-    <addaction name="actionColler"/>
+    <addaction name="actionAnnuler"/>
+    <addaction name="actionRetablir"/>
+    <addaction name="separator"/>
+    <addaction name="actionRenommer"/>
+    <addaction name="actionSupprimer"/>
+   </widget>
+   <widget class="QMenu" name="menuAjouter">
+    <property name="title">
+     <string>&amp;Ajouter</string>
+    </property>
+    <addaction name="actionNouvelleTache"/>
+    <addaction name="actionNouvelleChaine"/>
+    <addaction name="actionNouveauWorkflow"/>
+   </widget>
+   <widget class="QMenu" name="menuExecution">
+    <property name="title">
+     <string>E&amp;xécution</string>
+    </property>
+    <addaction name="actionDemarrer"/>
+    <addaction name="actionSuspendre"/>
+    <addaction name="actionReprendre"/>
+    <addaction name="actionArreter"/>
    </widget>
    <widget class="QMenu" name="menuAffichage">
     <property name="title">
-     <string>Affichage</string>
+     <string>A&amp;ffichage</string>
     </property>
-   </widget>
-   <widget class="QMenu" name="menuSimulation">
-    <property name="title">
-     <string>Simulation</string>
-    </property>
-    <addaction name="actionLancer"/>
-    <addaction name="actionAcc_lerer"/>
-    <addaction name="actionMettre_en_pause"/>
-    <addaction name="actionStopper"/>
-   </widget>
-   <widget class="QMenu" name="menuOutils">
-    <property name="title">
-     <string>Outils</string>
-    </property>
+    <addaction name="actionAfficherNavigation"/>
+    <addaction name="actionAfficherVisualisation"/>
+    <addaction name="actionAfficherProprietes"/>
+    <addaction name="separator"/>
+    <addaction name="actionAfficherBarreOutils"/>
    </widget>
    <widget class="QMenu" name="menuAide">
     <property name="title">
-     <string>Aide</string>
+     <string>Ai&amp;de</string>
     </property>
+    <addaction name="actionDocumentation"/>
+    <addaction name="actionAPropos"/>
    </widget>
-   <addaction name="menuFile"/>
-   <addaction name="menuEdit"/>
+   <addaction name="menuFichier"/>
+   <addaction name="menuEdition"/>
+   <addaction name="menuAjouter"/>
+   <addaction name="menuExecution"/>
    <addaction name="menuAffichage"/>
-   <addaction name="menuSimulation"/>
-   <addaction name="menuOutils"/>
    <addaction name="menuAide"/>
   </widget>
-  <widget class="QStatusBar" name="statusbar"/>
+
+  <!-- QToolBar -->
   <widget class="QToolBar" name="toolBar">
    <property name="windowTitle">
-    <string>toolBar</string>
+    <string>Barre d'outils</string>
+   </property>
+   <property name="movable">
+    <bool>false</bool>
+   </property>
+   <property name="toolButtonStyle">
+    <enum>Qt::ToolButtonTextBesideIcon</enum>
    </property>
    <attribute name="toolBarArea">
     <enum>TopToolBarArea</enum>
@@ -100,108 +750,323 @@
    <attribute name="toolBarBreak">
     <bool>false</bool>
    </attribute>
+   <addaction name="actionNouveau"/>
+   <addaction name="actionOuvrir"/>
+   <addaction name="actionEnregistrer"/>
+   <addaction name="separator"/>
+   <addaction name="actionNouvelleTache"/>
+   <addaction name="actionNouvelleChaine"/>
+   <addaction name="actionNouveauWorkflow"/>
+   <addaction name="separator"/>
+   <addaction name="actionDemarrer"/>
+   <addaction name="actionArreter"/>
   </widget>
+
+  <!-- QStatusBar -->
+  <widget class="QStatusBar" name="statusbar"/>
+
+  <!-- Actions : Fichier -->
   <action name="actionNouveau">
    <property name="text">
-    <string>Nouveau</string>
+    <string>&amp;Nouveau</string>
+   </property>
+   <property name="toolTip">
+    <string>Nouveau projet</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+N</string>
    </property>
   </action>
   <action name="actionOuvrir">
    <property name="text">
-    <string>Ouvrir</string>
+    <string>&amp;Ouvrir...</string>
+   </property>
+   <property name="toolTip">
+    <string>Ouvrir un fichier</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+O</string>
    </property>
   </action>
-  <action name="actionSauvegarder">
+  <action name="actionEnregistrer">
    <property name="text">
-    <string>Sauvegarder</string>
+    <string>&amp;Enregistrer</string>
+   </property>
+   <property name="toolTip">
+    <string>Enregistrer le projet</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+S</string>
    </property>
   </action>
-  <action name="actionSauvegarder_tous">
+  <action name="actionExporterJSON">
    <property name="text">
-    <string>Sauvegarder tous</string>
+    <string>&amp;Exporter JSON...</string>
+   </property>
+   <property name="toolTip">
+    <string>Exporter le modèle au format JSON</string>
    </property>
   </action>
-  <action name="actionR_cents">
+  <action name="actionQuitter">
    <property name="text">
-    <string>Récents</string>
+    <string>&amp;Quitter</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+Q</string>
    </property>
   </action>
-  <action name="actionTache">
+
+  <!-- Actions : Édition -->
+  <action name="actionAnnuler">
    <property name="text">
-    <string>Tache</string>
+    <string>&amp;Annuler</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+Z</string>
    </property>
   </action>
-  <action name="actionChaine_de_tache">
+  <action name="actionRetablir">
    <property name="text">
-    <string>Chaine de tache</string>
+    <string>&amp;Rétablir</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+Y</string>
    </property>
   </action>
-  <action name="actionWorkflow">
+  <action name="actionSupprimer">
    <property name="text">
-    <string>Workflow</string>
+    <string>&amp;Supprimer</string>
+   </property>
+   <property name="shortcut">
+    <string>Del</string>
    </property>
   </action>
-  <action name="actionLier_d_pendance">
+  <action name="actionRenommer">
    <property name="text">
-    <string>Lier dépendance</string>
+    <string>Re&amp;nommer</string>
+   </property>
+   <property name="shortcut">
+    <string>F2</string>
    </property>
   </action>
-  <action name="actionSuprimer">
+
+  <!-- Actions : Ajouter -->
+  <action name="actionNouvelleTache">
    <property name="text">
-    <string>Suprimer</string>
+    <string>Nouvelle &amp;tâche</string>
+   </property>
+   <property name="toolTip">
+    <string>Ajouter une tâche</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+T</string>
    </property>
   </action>
-  <action name="actionUndo">
+  <action name="actionNouvelleChaine">
    <property name="text">
-    <string>Undo</string>
+    <string>Nouvelle &amp;chaîne</string>
+   </property>
+   <property name="toolTip">
+    <string>Ajouter une chaîne</string>
    </property>
   </action>
-  <action name="actionRedo">
+  <action name="actionNouveauWorkflow">
    <property name="text">
-    <string>Redo</string>
+    <string>Nouveau &amp;workflow</string>
+   </property>
+   <property name="toolTip">
+    <string>Ajouter un workflow</string>
    </property>
   </action>
-  <action name="actionCouper">
+
+  <!-- Actions : Exécution -->
+  <action name="actionDemarrer">
    <property name="text">
-    <string>Couper</string>
+    <string>&amp;Démarrer</string>
+   </property>
+   <property name="toolTip">
+    <string>Démarrer la simulation</string>
+   </property>
+   <property name="shortcut">
+    <string>F5</string>
    </property>
   </action>
-  <action name="actionCopier">
+  <action name="actionSuspendre">
    <property name="text">
-    <string>Copier</string>
+    <string>&amp;Suspendre</string>
+   </property>
+   <property name="toolTip">
+    <string>Suspendre la simulation</string>
+   </property>
+   <property name="shortcut">
+    <string>F6</string>
    </property>
   </action>
-  <action name="actionColler">
+  <action name="actionReprendre">
    <property name="text">
-    <string>Coller</string>
+    <string>&amp;Reprendre</string>
+   </property>
+   <property name="toolTip">
+    <string>Reprendre la simulation</string>
+   </property>
+   <property name="shortcut">
+    <string>F7</string>
    </property>
   </action>
-  <action name="actionLancer">
+  <action name="actionArreter">
    <property name="text">
-    <string>Lancer</string>
+    <string>&amp;Arrêter</string>
+   </property>
+   <property name="toolTip">
+    <string>Arrêter la simulation</string>
+   </property>
+   <property name="shortcut">
+    <string>F8</string>
    </property>
   </action>
-  <action name="actionAcc_lerer">
+
+  <!-- Actions : Affichage -->
+  <action name="actionAfficherNavigation">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="checked">
+    <bool>true</bool>
+   </property>
    <property name="text">
-    <string>Vitesse</string>
+    <string>Panneau de &amp;navigation</string>
    </property>
   </action>
-  <action name="actionRalentier">
+  <action name="actionAfficherVisualisation">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="checked">
+    <bool>true</bool>
+   </property>
    <property name="text">
-    <string>Ralentier</string>
+    <string>Panneau de &amp;visualisation</string>
    </property>
   </action>
-  <action name="actionMettre_en_pause">
+  <action name="actionAfficherProprietes">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="checked">
+    <bool>true</bool>
+   </property>
    <property name="text">
-    <string>Mettre en pause</string>
+    <string>Panneau de &amp;propriétés</string>
    </property>
   </action>
-  <action name="actionStopper">
+  <action name="actionAfficherBarreOutils">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="checked">
+    <bool>true</bool>
+   </property>
    <property name="text">
-    <string>Stopper</string>
+    <string>Barre d'&amp;outils</string>
+   </property>
+  </action>
+
+  <!-- Actions : Aide -->
+  <action name="actionDocumentation">
+   <property name="text">
+    <string>&amp;Documentation</string>
+   </property>
+   <property name="shortcut">
+    <string>F1</string>
+   </property>
+  </action>
+  <action name="actionAPropos">
+   <property name="text">
+    <string>À &amp;propos</string>
    </property>
   </action>
  </widget>
  <resources/>
- <connections/>
+ <connections>
+  <connection>
+   <sender>actionQuitter</sender>
+   <signal>triggered()</signal>
+   <receiver>MainWindow</receiver>
+   <slot>close()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>639</x>
+     <y>389</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionAfficherNavigation</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>panelNavigation</receiver>
+   <slot>setVisible(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>140</x>
+     <y>400</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionAfficherVisualisation</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>panelVisualisation</receiver>
+   <slot>setVisible(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>600</x>
+     <y>400</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionAfficherProprietes</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>panelProprietes</receiver>
+   <slot>setVisible(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>1080</x>
+     <y>400</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionAfficherBarreOutils</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>toolBar</receiver>
+   <slot>setVisible(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>639</x>
+     <y>40</y>
+    </hint>
+   </hints>
+  </connection>
+ </connections>
 </ui>
