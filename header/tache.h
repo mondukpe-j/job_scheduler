@@ -28,7 +28,8 @@ public:
     ~Tache() override = default;
 
     Duration dureePrevue() const;
-    void setDureePrevue(Duration duree);
+    /** @return false (et rien ne change) si la durée est nulle ou négative. */
+    bool setDureePrevue(Duration duree);
 
     Duration dureeEcoulee() const;
     void avancerExecution(Duration delta);
@@ -55,10 +56,10 @@ public:
     QString typeElement() const override;
 
 private:
-    Duration m_dureePrevue;
+    Duration m_dureePrevue{60};
     Duration m_dureeEcoulee{0};
     QString m_commande;
-    int m_codeRetour = 0;
+    int m_codeRetour = -1; // -1 : pas encore exécutée, 0 : réussie, > 0 : échec
     Ressources m_ressources;
     Journal m_journal;
     QMap<QString, QString> m_parametres;
