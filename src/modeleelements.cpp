@@ -136,6 +136,48 @@ bool ModeleElements::setData(const QModelIndex &index, const QVariant &value, in
     return true;
 }
 
+Qt::ItemFlags ModeleElements::flags(const QModelIndex &index) const
+{
+    if (!index.isValid())
+        return Qt::NoItemFlags;
+
+    Qt::ItemFlags drapeaux = QAbstractItemModel::flags(index);
+
+    // Seuls le titre, l'état et l'échéance sont modifiables en place
+    if (index.column() == ColTitre || index.column() == ColEtat || index.column() == ColEcheance)
+        drapeaux |= Qt::ItemIsEditable;
+
+    return drapeaux;
+}
+
+QVariant ModeleElements::headerData(int section, Qt::Orientation orientation, int role) const
+{
+    if (orientation != Qt::Horizontal)
+        return QVariant();
+
+    if (role == Qt::DisplayRole)
+        switch (section)
+        {
+        case ColTitre:
+            return tr("Titre");
+        case ColType:
+            return tr("Type");
+        case ColEtat:
+            return tr("État");
+        case ColProgression:
+            return tr("Progression");
+        case ColEcheance:
+            return tr("Échéance");
+        default:
+            return QVariant();
+        }
+
+    if (role == Qt::TextAlignmentRole && (section == ColProgression || section == ColEtat))
+        return Qt::AlignCenter;
+
+    return QVariant();
+}
+
 int ModeleElements::rowCount(const QModelIndex& parent) const {
     if (parent.column() > 0)
         return 0;
@@ -252,6 +294,11 @@ AbstractTache *ModeleElements::trouverParId(const QString &id) const
             return trouve; // Arrêt immédiat dès que l'élément est trouvé
 
     return nullptr;
+}
+
+const std::vector<std::unique_ptr<AbstractTache>> &ModeleElements::racines() const
+{
+    return m_taches;
 }
 
 AbstractTache* ModeleElements::trouverParIdRecursif(AbstractTache* courant, const QString& id) const

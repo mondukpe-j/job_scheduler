@@ -13,18 +13,194 @@
   <property name="windowTitle">
    <string>MainWindow</string>
   </property>
-  <widget class="QWidget" name="centralwidget"/>
+  <widget class="QWidget" name="centralwidget">
+   <layout class="QHBoxLayout" name="horizontalLayout_2">
+    <item>
+     <widget class="QWidget" name="widget" native="true">
+      <layout class="QVBoxLayout" name="verticalLayout_4">
+       <item>
+        <widget class="QLineEdit" name="lineEdit"/>
+       </item>
+       <item>
+        <widget class="QTreeView" name="treeView"/>
+       </item>
+      </layout>
+     </widget>
+    </item>
+    <item>
+     <widget class="QGraphicsView" name="graphicsView"/>
+    </item>
+   </layout>
+  </widget>
   <widget class="QMenuBar" name="menubar">
-   <property name="geometry">
-    <rect>
-     <x>0</x>
-     <y>0</y>
-     <width>800</width>
-     <height>25</height>
-    </rect>
-   </property>
+   <widget class="QMenu" name="menuFile">
+    <property name="title">
+     <string>Fichier</string>
+    </property>
+    <addaction name="actionNouveau"/>
+    <addaction name="actionOuvrir"/>
+    <addaction name="actionSauvegarder"/>
+    <addaction name="actionSauvegarder_tous"/>
+    <addaction name="actionR_cents"/>
+   </widget>
+   <widget class="QMenu" name="menuEdit">
+    <property name="title">
+     <string>Edition</string>
+    </property>
+    <addaction name="actionTache"/>
+    <addaction name="actionChaine_de_tache"/>
+    <addaction name="actionWorkflow"/>
+    <addaction name="actionLier_d_pendance"/>
+    <addaction name="actionSuprimer"/>
+    <addaction name="actionUndo"/>
+    <addaction name="actionRedo"/>
+    <addaction name="actionCouper"/>
+    <addaction name="actionCopier"/>
+    <addaction name="actionColler"/>
+   </widget>
+   <widget class="QMenu" name="menuAffichage">
+    <property name="title">
+     <string>Affichage</string>
+    </property>
+   </widget>
+   <widget class="QMenu" name="menuSimulation">
+    <property name="title">
+     <string>Simulation</string>
+    </property>
+    <addaction name="actionLancer"/>
+    <addaction name="actionAcc_lerer"/>
+    <addaction name="actionMettre_en_pause"/>
+    <addaction name="actionStopper"/>
+   </widget>
+   <widget class="QMenu" name="menuOutils">
+    <property name="title">
+     <string>Outils</string>
+    </property>
+   </widget>
+   <widget class="QMenu" name="menuAide">
+    <property name="title">
+     <string>Aide</string>
+    </property>
+   </widget>
+   <addaction name="menuFile"/>
+   <addaction name="menuEdit"/>
+   <addaction name="menuAffichage"/>
+   <addaction name="menuSimulation"/>
+   <addaction name="menuOutils"/>
+   <addaction name="menuAide"/>
   </widget>
   <widget class="QStatusBar" name="statusbar"/>
+  <widget class="QToolBar" name="toolBar">
+   <property name="windowTitle">
+    <string>toolBar</string>
+   </property>
+   <attribute name="toolBarArea">
+    <enum>TopToolBarArea</enum>
+   </attribute>
+   <attribute name="toolBarBreak">
+    <bool>false</bool>
+   </attribute>
+  </widget>
+  <action name="actionNouveau">
+   <property name="text">
+    <string>Nouveau</string>
+   </property>
+  </action>
+  <action name="actionOuvrir">
+   <property name="text">
+    <string>Ouvrir</string>
+   </property>
+  </action>
+  <action name="actionSauvegarder">
+   <property name="text">
+    <string>Sauvegarder</string>
+   </property>
+  </action>
+  <action name="actionSauvegarder_tous">
+   <property name="text">
+    <string>Sauvegarder tous</string>
+   </property>
+  </action>
+  <action name="actionR_cents">
+   <property name="text">
+    <string>Récents</string>
+   </property>
+  </action>
+  <action name="actionTache">
+   <property name="text">
+    <string>Tache</string>
+   </property>
+  </action>
+  <action name="actionChaine_de_tache">
+   <property name="text">
+    <string>Chaine de tache</string>
+   </property>
+  </action>
+  <action name="actionWorkflow">
+   <property name="text">
+    <string>Workflow</string>
+   </property>
+  </action>
+  <action name="actionLier_d_pendance">
+   <property name="text">
+    <string>Lier dépendance</string>
+   </property>
+  </action>
+  <action name="actionSuprimer">
+   <property name="text">
+    <string>Suprimer</string>
+   </property>
+  </action>
+  <action name="actionUndo">
+   <property name="text">
+    <string>Undo</string>
+   </property>
+  </action>
+  <action name="actionRedo">
+   <property name="text">
+    <string>Redo</string>
+   </property>
+  </action>
+  <action name="actionCouper">
+   <property name="text">
+    <string>Couper</string>
+   </property>
+  </action>
+  <action name="actionCopier">
+   <property name="text">
+    <string>Copier</string>
+   </property>
+  </action>
+  <action name="actionColler">
+   <property name="text">
+    <string>Coller</string>
+   </property>
+  </action>
+  <action name="actionLancer">
+   <property name="text">
+    <string>Lancer</string>
+   </property>
+  </action>
+  <action name="actionAcc_lerer">
+   <property name="text">
+    <string>Vitesse</string>
+   </property>
+  </action>
+  <action name="actionRalentier">
+   <property name="text">
+    <string>Ralentier</string>
+   </property>
+  </action>
+  <action name="actionMettre_en_pause">
+   <property name="text">
+    <string>Mettre en pause</string>
+   </property>
+  </action>
+  <action name="actionStopper">
+   <property name="text">
+    <string>Stopper</string>
+   </property>
+  </action>
  </widget>
  <resources/>
  <connections/>
