@@ -33,7 +33,8 @@ public:
     // Accesseurs et mutateurs
     QString id() const;
     QString titre() const;
-    void setTitre(const QString& titre);
+    /** @return false (et rien ne change) si le titre est vide. */
+    bool setTitre(const QString& titre);
 
     QString description() const;
     void setDescription(const QString& description);
@@ -63,12 +64,12 @@ public:
     virtual bool peutDemarrer() const;
 
 protected:
-    QString m_id;
-    QString m_titre;
-    QString m_description;
-    QDateTime m_echeance;
+    QString m_id; // Identifiant unique de la tâche, fixé par le constructeur
+    QString m_titre = QStringLiteral("Tâche sans titre"); // titre par défaut si le titre fourni est vide
+    QString m_description = QString();
+    QDateTime m_echeance = QDateTime();
     Etat m_etat = Etat::EN_ATTENTE;
-    Planification m_planification;
+    Planification m_planification = Planification();
     TacheComposite* m_parent = nullptr; // Pointeur observateur (non-propriétaire)
 };
 
