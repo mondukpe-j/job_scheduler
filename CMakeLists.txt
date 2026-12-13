@@ -23,7 +23,7 @@ set(CMAKE_AUTOUIC_SEARCH_PATHS ${CMAKE_CURRENT_SOURCE_DIR})
 # Séparée de l'exécutable pour pouvoir être réutilisée par les tests.
 # ---------------------------------------------------------------------------
 qt_add_library(job_scheduler_modele STATIC
-    header/Types.h
+    header/Types.h           src/Types.cpp
     header/ressources.h      src/ressources.cpp
     header/journal.h         src/journal.cpp
     header/planification.h   src/planification.cpp
@@ -36,7 +36,8 @@ qt_add_library(job_scheduler_modele STATIC
     header/modeleelements.h  src/modeleelements.cpp
     header/simulateur.h      src/simulateur.cpp
     header/iserialiseur.h    src/iserialiseur.cpp
-    src/Types.cpp
+    header/serialiseurjson.h src/serialiseurjson.cpp
+    header/serialiseurxml.h  src/serialiseurxml.cpp
 )
 
 target_include_directories(job_scheduler_modele PUBLIC
