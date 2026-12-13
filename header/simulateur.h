@@ -26,7 +26,7 @@ class Simulateur : public QObject {
 
 public:
     explicit Simulateur(ModeleElements* modele, QObject* parent = nullptr);
-    ~Simulateur() override = default;
+    ~Simulateur() override;
 
     QDateTime tempsSimule() const;
     double vitesse() const;
