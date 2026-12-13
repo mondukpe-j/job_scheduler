@@ -1,7 +1,7 @@
 /**
  * @file serialiseurjson.cpp
  * @brief Implémentation de la sérialisation/désérialisation JSON du modèle.
- * @author ASSOGBA Jean-Marie, BARRO Lamine
+ * @author BARRO Lamine
  */
 
 #include "serialiseurjson.h"

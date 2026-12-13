@@ -4,7 +4,7 @@
 /**
  * @file serialiseurjson.h
  * @brief Sérialiseur concret d'import/export du modèle au format JSON.
- * @author ASSOGBA Jean-Marie, BARRO Lamine
+ * @author BARRO Lamine
  */
 
 #include "iserialiseur.h"
