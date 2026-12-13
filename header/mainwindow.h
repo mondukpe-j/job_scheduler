@@ -2,12 +2,24 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
+#include <QSortFilterProxyModel>
+#include <QGraphicsScene>
+#include <QUndoStack>
+#include <QTranslator>
+#include "journal.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
 class MainWindow;
 }
 QT_END_NAMESPACE
+
+class AbstractTache;
+class FiltreElementsProxyModel;
+class ISerialiseur;
+class ModeleElements;
+class ProgressionDelegate;
+class Simulateur;
 
 class MainWindow : public QMainWindow
 {
@@ -17,7 +29,104 @@ public:
     explicit MainWindow(QWidget *parent = nullptr);
     ~MainWindow() override;
 
+private slots:
+    void onActionNouveauTriggered();
+
+    void onActionOuvrirTriggered();
+
+    void onActionEnregistrerTriggered();
+
+    void onActionExporterJSONTriggered();
+
+    void onActionExporterXMLTriggered();
+
+    void onActionQuitterTriggered();
+
+    void onActionAnnulerTriggered();
+
+    void onActionRetablirTriggered();
+
+    void onActionSupprimerTriggered();
+
+    void onActionRenommerTriggered();
+
+    void onActionNouvelleTacheTriggered();
+
+    void onActionNouvelleChaineTriggered();
+
+    void onActionNouveauWorkflowTriggered();
+
+    void onActionDemarrerTriggered();
+
+    void onActionSuspendreTriggered();
+
+    void onActionReprendreTriggered();
+
+    void onActionArreterTriggered();
+
+    void onActionDocumentationTriggered();
+
+    void onActionAProposTriggered();
+
+    void onActionAfficherNavigationTriggered(bool checked);
+
+    void onActionAfficherVisualisationTriggered(bool checked);
+
+    void onActionAfficherProprietesTriggered(bool checked);
+
+    void onActionAfficherBarreOutilsTriggered(bool checked);
+
+    // Navigation & Visualisation
+    void onSelectionChangee(const QModelIndex& courant, const QModelIndex& precedent);
+    void onRechercheModifiee(const QString& texte);
+    void onZoomIn();
+    void onZoomOut();
+    void onZoomReset();
+
+    // Panneau Propriétés
+    void onProprietesGeneralesModifiees();
+    void onPlanificationModifiee();
+    void onRessourcesModifiees();
+    void onEffacerJournal();
+
+    // Modèle & Simulateur
+    void onModeleModifie();
+    void onCycleDetecte(const QString& message);
+    void onSimulationMiseAJour();
+    void onTempsSimuleModifie(const QDateTime& nouveauTemps);
+    void onEtatSimulateurModifie(bool actif);
+    void onElementMisAJour(AbstractTache* element);
+    void onJournalMisAJour(const QString& idTache, const EntreeJournal& entree);
+
 private:
     Ui::MainWindow *ui;
+
+    ModeleElements* m_modele = nullptr;
+    QSortFilterProxyModel* m_proxyFiltre = nullptr;
+    QGraphicsScene* m_sceneVisualisation = nullptr;
+    Simulateur* m_simulateur = nullptr;
+    QUndoStack* m_pileAnnulation = nullptr;
+
+    AbstractTache* m_elementSelectionne = nullptr;
+    QString m_cheminFichierCourant;
+    bool m_estModifie = false;
+    bool m_blocageSignauxProprietes = false;
+    double m_facteurZoom = 1.0;
+
+    void initialiserVues();
+    void initialiserConnexions();
+    void initialiserValidateurs();
+    void chargerPreferences();
+    void sauvegarderPreferences();
+
+    void afficherProprietes(AbstractTache* element);
+    void rafraichirJournal(const AbstractTache* element);
+    void rafraichirVisualisation();
+    void mettreAJourActions();
+    void mettreAJourBarreEtat();
+    bool confirmerAbandonModifications();
+    QModelIndex indexSourceCourant() const;
+
+    QTranslator m_traducteur;
 };
 #endif // MAINWINDOW_H

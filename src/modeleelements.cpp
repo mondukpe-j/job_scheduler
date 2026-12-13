@@ -82,6 +82,7 @@ bool ModeleElements::setData(const QModelIndex &index, const QVariant &value, in
     switch (index.column())
     {
     case ColTitre:
+    {
         const QString nouveauTitre = value.toString().trimmed();
         // Contrôle de saisie côté modèle : on refuse un titre vide ou inchangé
         if (nouveauTitre.isEmpty() || nouveauTitre == element->titre()) {
@@ -90,46 +91,51 @@ bool ModeleElements::setData(const QModelIndex &index, const QVariant &value, in
         element->setTitre(nouveauTitre);
         emit dataChanged(index, index, {Qt::DisplayRole, Qt::EditRole});
         break;
-
+    }
     case ColEtat:
+    {
         Etat nouvelEtat;
-        if (value.typeId() == qMetaTypeId<Etat>()) {
+        if (value.typeId() == qMetaTypeId<Etat>())
+        {
             // Cas d'un délégué QComboBox renvoyant directement l'enum
             nouvelEtat = value.value<Etat>();
-        } else {
+        }
+        else
+        {
             // Cas d'une édition par texte (ex. "En cours")
             nouvelEtat = chaineVersEtat(value.toString());
         }
 
-        if (nouvelEtat == element->getEtat()) {
+        if (nouvelEtat == element->getEtat())
             return false;
-        }
+
         element->setEtat(nouvelEtat);
         // Un changement d'état peut impacter la progression et les parents composites
         notifierModification(element);
         break;
-
+    }
     case ColEcheance:
+    {
         QDateTime nouvelleEcheance;
-        if (value.typeId() == QMetaType::QDateTime) {
+        if (value.typeId() == QMetaType::QDateTime)
             nouvelleEcheance = value.toDateTime();
-        } else {
-            nouvelleEcheance = QDateTime::fromString(value.toString().trimmed(),
-                                                     "dd/MM/yyyy HH:mm");
-        }
+        else
+            nouvelleEcheance = QDateTime::fromString(value.toString().trimmed(), "dd/MM/yyyy HH:mm");
 
-        if (!nouvelleEcheance.isValid() || nouvelleEcheance == element->echeance()) {
+        if (!nouvelleEcheance.isValid() || nouvelleEcheance == element->echeance())
             return false;
-        }
+
         element->setEcheance(nouvelleEcheance);
         emit dataChanged(index, index, {Qt::DisplayRole, Qt::EditRole, RoleEstEnRetard});
         break;
-
+    }
     case ColType:
     case ColProgression:
     default:
+    {
         // Colonnes calculées ou structurelles : non éditables
         return false;
+    }
     }
 
     emit modeleModifie();
@@ -301,6 +307,38 @@ const std::vector<std::unique_ptr<AbstractTache>> &ModeleElements::racines() con
     return m_taches;
 }
 
+void ModeleElements::notifierModification(const AbstractTache *element)
+{
+    if (!element)
+        return;
+
+    // 1. Notifier l'élément modifié sur toute sa ligne (toutes les colonnes)
+    const QModelIndex debut = indexDepuisElement(element, 0);
+    const QModelIndex fin = indexDepuisElement(element, NbColonnes - 1);
+
+    if (!debut.isValid() || !fin.isValid())
+    {
+        // L'élément n'appartient pas (ou plus) au modèle
+        return;
+    }
+
+    emit dataChanged(debut, fin, {Qt::DisplayRole, Qt::EditRole, RoleEtatBrut, RoleProgressionBrute, RoleEstEnRetard});
+
+    // 2. Remonter vers chaque parent composite (Chaîne / Workflow) :
+    //    la progression et éventuellement l'état des parents dépendent de leurs enfants
+    const AbstractTache* parentCourant = element->parent();
+    while (parentCourant)
+    {
+        const QModelIndex idxEtat = indexDepuisElement(parentCourant, ColEtat);
+        const QModelIndex idxProgression = indexDepuisElement(parentCourant, ColProgression);
+
+        if (idxEtat.isValid() && idxProgression.isValid())
+            emit dataChanged(idxEtat, idxProgression, { Qt::DisplayRole, RoleEtatBrut, RoleProgressionBrute});
+
+        parentCourant = parentCourant->parent();
+    }
+}
+
 AbstractTache* ModeleElements::trouverParIdRecursif(AbstractTache* courant, const QString& id) const
 {
     if (!courant)
@@ -352,6 +390,51 @@ bool ModeleElements::contientCycle() const
             return true;
 
     return false;
+}
+
+bool ModeleElements::enregistrer(const QString& cheminFichier, const ISerialiseur& serialiseur) const
+{
+    if (cheminFichier.isEmpty())
+        return false;
+
+    return serialiseur.sauvegarder(*this, cheminFichier);
+}
+
+bool ModeleElements::charger(const QString& cheminFichier, const ISerialiseur& serialiseur)
+{
+    if (cheminFichier.isEmpty())
+        return false;
+
+    // 1. Chargement dans un modèle temporaire pour ne pas corrompre le modèle courant en cas d'échec
+    ModeleElements modeleTemporaire;
+    if (!serialiseur.charger(modeleTemporaire, cheminFichier))
+        return false;
+
+    // 2. Vérification de cohérence avant d'accepter les données chargées
+    if (modeleTemporaire.contientCycle())
+    {
+        emit cycleDetecte(tr("Chargement annulé : un cycle de dépendances a été détecté dans le fichier."));
+        return false;
+    }
+
+    // 3. Remplacement atomique des données avec synchronisation propre des vues Qt
+    beginResetModel();
+    m_taches = std::move(modeleTemporaire.m_taches);
+    endResetModel();
+
+    emit modeleModifie();
+    return true;
+}
+
+void ModeleElements::vider() {
+    if (m_taches.empty())
+        return;
+
+    beginResetModel();
+    m_taches.clear();
+    endResetModel();
+
+    emit modeleModifie();
 }
 
 bool ModeleElements::contientCycleRecursif(const AbstractTache *courant) const
