@@ -9,6 +9,7 @@
 #include "tachecomposite.h"
 #include "dependance.h"
 #include "workflow.h"
+#include "Types.h"
 
 #include <QGraphicsPathItem>
 #include <QGraphicsPolygonItem>
@@ -145,19 +146,6 @@ QColor couleurDepuisCondition(ConditionDependance condition)
     return QColor(52, 73, 94);
 }
 
-QString libelleDepuisCondition(ConditionDependance condition)
-{
-    switch (condition) {
-    case ConditionDependance::SUCCES:
-        return QObject::tr("Succès");
-    case ConditionDependance::ECHEC:
-        return QObject::tr("Échec");
-    case ConditionDependance::TERMINEE:
-        return QObject::tr("Fin");
-    }
-    return QString();
-}
-
 void dessinerFlecheDependance(QGraphicsScene* scene, const QRectF& rectSource, const QRectF& rectDest, const Dependance& dep, int decalageRang)
 {
     const QColor couleur = couleurDepuisCondition(dep.condition());
@@ -190,7 +178,7 @@ void dessinerFlecheDependance(QGraphicsScene* scene, const QRectF& rectSource, c
 
     // Étiquette de condition au sommet de la courbe
     const QPointF pointMilieu = chemin.pointAtPercent(0.5);
-    auto* etiquette = scene->addText(libelleDepuisCondition(dep.condition()));
+    auto* etiquette = scene->addText(conditionVersChaine(dep.condition()));
     QFont police = etiquette->font();
     police.setPointSize(8);
     police.setBold(satisfaite);

@@ -16,6 +16,7 @@
 #include "tache.h"
 #include "tachecomposite.h"
 #include "workflow.h"
+#include "Types.h"
 
 #include <QDateTime>
 #include <QFile>
@@ -37,75 +38,6 @@ Duration secondesEnDuree(qint64 secondes)
         return static_cast<Duration>(secondes);
     else
         return Duration(secondes);
-}
-
-QString etatVersChaine(Etat etat)
-{
-    switch (etat) {
-    case Etat::EN_ATTENTE:
-        return QStringLiteral("EN_ATTENTE");
-    case Etat::EN_COURS:
-        return QStringLiteral("EN_COURS");
-    case Etat::REUSSIE:
-        return QStringLiteral("REUSSIE");
-    case Etat::ECHOUEE:
-        return QStringLiteral("ECHOUEE");
-    case Etat::ANNULEE:
-        return QStringLiteral("ANNULEE");
-    case Etat::IGNOREE:
-        return QStringLiteral("IGNOREE");
-    }
-    return QStringLiteral("EN_ATTENTE");
-}
-
-Etat chaineVersEtat(const QString& texte)
-{
-    const QString u = texte.trimmed().toUpper();
-    if (u == QLatin1String("EN_COURS"))
-        return Etat::EN_COURS;
-    if (u == QLatin1String("REUSSIE"))  return Etat::REUSSIE;
-    if (u == QLatin1String("ECHOUEE"))
-        return Etat::ECHOUEE;
-    if (u == QLatin1String("ANNULEE"))
-        return Etat::ANNULEE;
-    if (u == QLatin1String("IGNOREE"))
-        return Etat::IGNOREE;
-
-    return Etat::EN_ATTENTE;
-}
-
-QString typePlanifVersChaine(TypePlanification type)
-{
-    return (type == TypePlanification::RECURRENTE) ? QStringLiteral("RECURRENTE") : QStringLiteral("PONCTUELLE");
-}
-
-TypePlanification chaineVersTypePlanif(const QString& texte)
-{
-    return (texte.trimmed().toUpper() == QLatin1String("RECURRENTE")) ? TypePlanification::RECURRENTE : TypePlanification::PONCTUELLE;
-}
-
-QString conditionVersChaine(ConditionDependance cond)
-{
-    switch (cond)
-    {
-    case ConditionDependance::SUCCES:
-        return QStringLiteral("REUSSIE");
-    case ConditionDependance::ECHEC:
-        return QStringLiteral("ECHOUEE");
-    case ConditionDependance::TERMINEE:
-        return QStringLiteral("FIN");
-    }
-    return QStringLiteral("REUSSIE");
-}
-
-ConditionDependance chaineVersCondition(const QString& texte)
-{
-    const QString u = texte.trimmed().toUpper();
-    if (u == QLatin1String("ECHOUEE") || u == QLatin1String("ECHEC"))
-        return ConditionDependance::ECHEC;
-    if (u == QLatin1String("FIN") || u == QLatin1String("TERMINEE"))
-        return ConditionDependance::TERMINEE;
-    return ConditionDependance::SUCCES;
 }
 
 void ecrireRessources(QXmlStreamWriter& writer, const Ressources& res)
@@ -141,7 +73,7 @@ Ressources lireRessources(QXmlStreamReader& reader)
 void ecrirePlanification(QXmlStreamWriter& writer, const Planification& planif)
 {
     writer.writeStartElement(QStringLiteral("planification"));
-    writer.writeTextElement(QStringLiteral("type"), typePlanifVersChaine(planif.gettype()));
+    writer.writeTextElement(QStringLiteral("type"), typePlanificationVersChaine(planif.gettype()));
     if (planif.getdateDebut().isValid())
         writer.writeTextElement(QStringLiteral("dateDebut"), planif.getdateDebut().toString(Qt::ISODate));
     if (dureeEnSecondes(planif.getfrequence()) > 0)
@@ -165,7 +97,7 @@ Planification lirePlanification(QXmlStreamReader& reader)
     {
         const QStringView nom = reader.name();
         if (nom == QLatin1String("type"))
-            type = chaineVersTypePlanif(reader.readElementText());
+            type = chaineVersTypePlanification(reader.readElementText());
         else if (nom == QLatin1String("dateDebut"))
         {
             const QDateTime dt = QDateTime::fromString(reader.readElementText().trimmed(), Qt::ISODate);

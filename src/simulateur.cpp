@@ -12,6 +12,7 @@
 #include "ressources.h"
 #include "tache.h"
 #include "tachecomposite.h"
+#include "Types.h"
 
 #include <QFile>
 #include <QTextStream>
@@ -38,25 +39,6 @@ Duration secondesEnDuree(qint64 secondes)
 bool estEtatTerminal(Etat etat)
 {
     return etat == Etat::REUSSIE || etat == Etat::ECHOUEE || etat == Etat::ANNULEE || etat == Etat::IGNOREE;
-}
-
-QString libelleEtat(Etat etat)
-{
-    switch (etat) {
-    case Etat::EN_ATTENTE:
-        return QStringLiteral("En attente");
-    case Etat::EN_COURS:
-        return QStringLiteral("En cours");
-    case Etat::REUSSIE:
-        return QStringLiteral("Réussie");
-    case Etat::ECHOUEE:
-        return QStringLiteral("Échouée");
-    case Etat::ANNULEE:
-        return QStringLiteral("Annulée");
-    case Etat::IGNOREE:
-        return QStringLiteral("Ignorée");
-    }
-    return QStringLiteral("Inconnu");
 }
 
 void reinitialiserRecursif(AbstractTache* element, Simulateur* sim)
@@ -87,7 +69,7 @@ void ecrireRapportRecursif(const AbstractTache* element, QTextStream& flux, int 
     const QString indent(niveau * 2, QLatin1Char(' '));
     flux << indent << "- [" << element->typeElement() << "] "
          << element->titre() << " (ID: " << element->id() << ")"
-         << " | État: " << libelleEtat(element->getEtat())
+         << " | État: " << etatVersChaine(element->getEtat())
          << " | Progression: " << static_cast<int>(std::lround(element->getProgression())) << "%\n";
 
     if (const auto* tache = dynamic_cast<const Tache*>(element)) {
