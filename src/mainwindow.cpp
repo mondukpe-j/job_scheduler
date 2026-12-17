@@ -46,6 +46,10 @@
 
 namespace {
 
+constexpr double VITESSE_MIN = 1.0;
+constexpr double VITESSE_MAX = 64.0; // Modifiable jusqu'à 3600.0 (limite de Simulateur::setVitesse)
+constexpr double FACTEUR_VITESSE = 2.0;
+
 qint64 dureeEnSecondes(Duration d)
 {
     return static_cast<qint64>(d.count());
@@ -224,7 +228,6 @@ MainWindow::MainWindow(QWidget *parent)
     , m_pileAnnulation(new QUndoStack(this))
 {
     ui->setupUi(this);
-    connect(ui->actionExporterXML, &QAction::triggered, this, &MainWindow::onActionExporterXMLTriggered);
 
     // Le marqueur [*] est affiché automatiquement par Qt quand setWindowModified(true) est appelé
     setWindowTitle(tr("Gestionnaire de tâches (Job Scheduler)[*]"));
@@ -234,6 +237,8 @@ MainWindow::MainWindow(QWidget *parent)
     initialiserVues();
     initialiserValidateurs();
     initialiserConnexions();
+    initialiserPanneauDependances();
+    initialiserMenuFiltre();
 
     // 2. Restauration des préférences sauvegardées (écrase les tailles par défaut si existantes)
     chargerPreferences();
@@ -775,6 +780,7 @@ void MainWindow::onSelectionChangee(const QModelIndex& courant, const QModelInde
     afficherProprietes(m_elementSelectionne);
     rafraichirVisualisation();
     mettreAJourActions();
+    mettreAJourPanneauDependances();
 }
 
 void MainWindow::onRechercheModifiee(const QString& texte)
@@ -1349,6 +1355,10 @@ void MainWindow::initialiserConnexions()
         connect(m_simulateur, &Simulateur::tempsSimuleModifie, this, &MainWindow::onTempsSimuleModifie);
         connect(m_simulateur, &Simulateur::journalMisAJour, this, &MainWindow::onJournalMisAJour);
     }
+    connect(ui->actionRalentir, &QAction::triggered, this, &MainWindow::onActionRalentirTriggered);
+    connect(ui->actionAccelerer, &QAction::triggered, this, &MainWindow::onActionAccelererTriggered);
+    connect(ui->toolButtonFiltre, &QToolButton::triggered, this, &MainWindow::onToolButtonFiltreTriggered);
+    connect(ui->actionExporterXML, &QAction::triggered, this, &MainWindow::onActionExporterXMLTriggered);
 
     connect(ui->lineEditRecherche, &QLineEdit::textChanged, this, [this](const QString& texte) {
         m_proxyFiltre->setFiltreTitre(texte);
@@ -1711,6 +1721,9 @@ void MainWindow::mettreAJourActions()
     ui->actionSuspendre->setEnabled(simActive);
     ui->actionReprendre->setEnabled(aElements && !simActive);
     ui->actionArreter->setEnabled(simActive || aElements);
+    const double vitesseCourante = m_simulateur ? m_simulateur->vitesse() : VITESSE_MIN;
+    ui->actionAccelerer->setEnabled(simActive && vitesseCourante < VITESSE_MAX);
+    ui->actionRalentir->setEnabled(simActive && vitesseCourante > VITESSE_MIN);
 }
 
 void MainWindow::mettreAJourBarreEtat()
@@ -1914,17 +1927,16 @@ void MainWindow::initialiserPanneauDependances() {
 }
 
 Workflow* MainWindow::workflowCourant() const {
-    AbstractTache* selection = elementSelectionne();
-    if (!selection)
+    if (!m_elementSelectionne)
         return nullptr;
 
     // 1. L'élément sélectionné est directement un Workflow
-    if (auto* wf = dynamic_cast<Workflow*>(selection))
+    if (auto* wf = dynamic_cast<Workflow*>(m_elementSelectionne))
         return wf;
 
     // 2. Ergonomie : si l'utilisateur sélectionne une tâche dans un Workflow,
     //    on affiche quand même les dépendances de son Workflow parent
-    return dynamic_cast<Workflow*>(selection->parent());
+    return dynamic_cast<Workflow*>(m_elementSelectionne->parent());
 }
 
 void MainWindow::mettreAJourPanneauDependances() {
@@ -1958,9 +1970,9 @@ void MainWindow::mettreAJourPanneauDependances() {
     ui->pushButtonAjouterDep->setEnabled(wf->nombreEnfants() >= 2);
 
     // Si une sous-tâche du workflow est sélectionnée, la pré-sélectionner comme destination
-    if (const AbstractTache* sel = elementSelectionne(); sel && sel != wf)
+    if (m_elementSelectionne && m_elementSelectionne != wf)
     {
-        const int idx = ui->comboBoxDepDestination->findData(sel->id());
+        const int idx = ui->comboBoxDepDestination->findData(m_elementSelectionne->id());
         if (idx >= 0)
             ui->comboBoxDepDestination->setCurrentIndex(idx);
     }
@@ -1986,3 +1998,33 @@ void MainWindow::mettreAJourPanneauDependances() {
         ui->tableWidgetDependances->setItem(row, 2, itemDst);
     }
 }
+void MainWindow::onToolButtonFiltreTriggered(QAction *arg1)
+{
+
+}
+
+
+void MainWindow::onActionAccelererTriggered()
+{
+    if (!m_simulateur || !m_simulateur->estActif())
+        return;
+
+    const double nouvelleVitesse = std::min(m_simulateur->vitesse() * FACTEUR_VITESSE, VITESSE_MAX);
+    m_simulateur->setVitesse(nouvelleVitesse);
+
+    mettreAJourActions();
+    mettreAJourBarreEtat();
+}
+
+void MainWindow::onActionRalentirTriggered()
+{
+    if (!m_simulateur || !m_simulateur->estActif())
+        return;
+
+    const double nouvelleVitesse = std::max(m_simulateur->vitesse() / FACTEUR_VITESSE, VITESSE_MIN);
+    m_simulateur->setVitesse(nouvelleVitesse);
+
+    mettreAJourActions();
+    mettreAJourBarreEtat();
+}
+

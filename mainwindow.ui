@@ -36,7 +36,7 @@
     <item>
      <widget class="QSplitter" name="splitterCentral">
       <property name="orientation">
-       <enum>Qt::Orientation::Horizontal</enum>
+       <enum>Qt::Horizontal</enum>
       </property>
       <property name="handleWidth">
        <number>6</number>
@@ -94,10 +94,10 @@
            <iconset theme="QIcon::ThemeIcon::SystemSearch"/>
           </property>
           <property name="popupMode">
-           <enum>QToolButton::ToolButtonPopupMode::InstantPopup</enum>
+           <enum>QToolButton::InstantPopup</enum>
           </property>
           <property name="toolButtonStyle">
-           <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+           <enum>Qt::ToolButtonTextBesideIcon</enum>
           </property>
           <property name="autoRaise">
            <bool>true</bool>
@@ -117,13 +117,13 @@
         <item>
          <widget class="QTreeView" name="treeViewNavigation">
           <property name="editTriggers">
-           <set>QAbstractItemView::EditTrigger::DoubleClicked|QAbstractItemView::EditTrigger::EditKeyPressed</set>
+           <set>QAbstractItemView::DoubleClicked|QAbstractItemView::EditKeyPressed</set>
           </property>
           <property name="alternatingRowColors">
            <bool>true</bool>
           </property>
           <property name="selectionBehavior">
-           <enum>QAbstractItemView::SelectionBehavior::SelectRows</enum>
+           <enum>QAbstractItemView::SelectRows</enum>
           </property>
           <property name="animated">
            <bool>true</bool>
@@ -178,7 +178,7 @@
           <item>
            <spacer name="horizontalSpacerVisu">
             <property name="orientation">
-             <enum>Qt::Orientation::Horizontal</enum>
+             <enum>Qt::Horizontal</enum>
             </property>
             <property name="sizeHint" stdset="0">
              <size>
@@ -223,7 +223,7 @@
         <item>
          <widget class="QGraphicsView" name="graphicsViewVisualisation">
           <property name="dragMode">
-           <enum>QGraphicsView::DragMode::ScrollHandDrag</enum>
+           <enum>QGraphicsView::ScrollHandDrag</enum>
           </property>
          </widget>
         </item>
@@ -273,7 +273,7 @@
         <item>
          <widget class="QTabWidget" name="tabWidgetProprietes">
           <property name="currentIndex">
-           <number>4</number>
+           <number>0</number>
           </property>
           <widget class="QWidget" name="tabGeneral">
            <attribute name="title">
@@ -607,13 +607,13 @@
             <item>
              <widget class="QTableWidget" name="tableWidgetJournal">
               <property name="editTriggers">
-               <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+               <set>QAbstractItemView::NoEditTriggers</set>
               </property>
               <property name="alternatingRowColors">
                <bool>true</bool>
               </property>
               <property name="selectionBehavior">
-               <enum>QAbstractItemView::SelectionBehavior::SelectRows</enum>
+               <enum>QAbstractItemView::SelectRows</enum>
               </property>
               <attribute name="horizontalHeaderStretchLastSection">
                <bool>true</bool>
@@ -635,7 +635,7 @@
               <item>
                <spacer name="horizontalSpacerJournal">
                 <property name="orientation">
-                 <enum>Qt::Orientation::Horizontal</enum>
+                 <enum>Qt::Horizontal</enum>
                 </property>
                 <property name="sizeHint" stdset="0">
                  <size>
@@ -678,19 +678,19 @@
              </widget>
             </item>
             <item>
-             <widget class="QPushButton" name="pushButtonSuprimerDep">
+             <widget class="QPushButton" name="pushButtonSupprimerDep">
               <property name="text">
                <string>Suprimer Dépendance</string>
               </property>
              </widget>
             </item>
             <item>
-             <widget class="QTableWidget" name="tableWidgetDependnaces">
+             <widget class="QTableWidget" name="tableWidgetDependances">
               <property name="editTriggers">
-               <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+               <set>QAbstractItemView::NoEditTriggers</set>
               </property>
               <property name="selectionBehavior">
-               <enum>QAbstractItemView::SelectionBehavior::SelectRows</enum>
+               <enum>QAbstractItemView::SelectRows</enum>
               </property>
               <column>
                <property name="text">
@@ -720,14 +720,6 @@
    </layout>
   </widget>
   <widget class="QMenuBar" name="menubar">
-   <property name="geometry">
-    <rect>
-     <x>0</x>
-     <y>0</y>
-     <width>1280</width>
-     <height>25</height>
-    </rect>
-   </property>
    <widget class="QMenu" name="menuFichier">
     <property name="title">
      <string>&amp;Fichier</string>
@@ -766,6 +758,8 @@
     <addaction name="actionSuspendre"/>
     <addaction name="actionReprendre"/>
     <addaction name="actionArreter"/>
+    <addaction name="actionAccelerer"/>
+    <addaction name="actionRalentir"/>
    </widget>
    <widget class="QMenu" name="menuAffichage">
     <property name="title">
@@ -799,7 +793,7 @@
     <bool>false</bool>
    </property>
    <property name="toolButtonStyle">
-    <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+    <enum>Qt::ToolButtonTextBesideIcon</enum>
    </property>
    <attribute name="toolBarArea">
     <enum>TopToolBarArea</enum>
@@ -817,6 +811,10 @@
    <addaction name="separator"/>
    <addaction name="actionDemarrer"/>
    <addaction name="actionArreter"/>
+   <addaction name="actionSuspendre"/>
+   <addaction name="actionReprendre"/>
+   <addaction name="actionAccelerer"/>
+   <addaction name="actionRalentir"/>
   </widget>
   <widget class="QStatusBar" name="statusbar"/>
   <action name="actionNouveau">
@@ -1031,6 +1029,16 @@
   <action name="actionExporterXML">
    <property name="text">
     <string>Exporter XML...</string>
+   </property>
+  </action>
+  <action name="actionAccelerer">
+   <property name="text">
+    <string>Accélerer</string>
+   </property>
+  </action>
+  <action name="actionRalentir">
+   <property name="text">
+    <string>Ralentir</string>
    </property>
   </action>
  </widget>

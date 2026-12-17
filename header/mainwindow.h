@@ -7,6 +7,8 @@
 #include <QUndoStack>
 #include <QTranslator>
 #include "journal.h"
+#include "modeleelements.h"
+#include "workflow.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -103,6 +105,11 @@ private slots:
 
     void onAjouterDependance();
     void onSupprimerDependance();
+
+    void onToolButtonFiltreTriggered(QAction *arg1);
+
+    void onActionAccelererTriggered();
+    void onActionRalentirTriggered();
 
 private:
     Ui::MainWindow *ui;
