@@ -494,6 +494,7 @@ void MainWindow::onActionSupprimerTriggered()
     rafraichirVisualisation();
     mettreAJourActions();
     mettreAJourBarreEtat();
+    mettreAJourPanneauDependances();
 }
 
 
@@ -516,7 +517,7 @@ void MainWindow::onActionNouvelleTacheTriggered()
         return;
 
     const QModelIndex indexParent = calculerIndexParentInsertion(m_modele, indexSourceCourant());
-    auto tache = std::make_unique<Tache>(tr("Nouvelle tâche"));
+    auto tache = std::make_unique<Tache>(genererTitreUnique(tr("Nouvelle tâche")));
     AbstractTache* pointeurBrut = tache.get();
 
     if (!m_modele->ajouterTache(std::move(tache), indexParent))
@@ -532,6 +533,7 @@ void MainWindow::onActionNouvelleTacheTriggered()
 
         ui->treeViewNavigation->setCurrentIndex(nouvelIndexVue);
     }
+    mettreAJourPanneauDependances();
 }
 
 
@@ -541,7 +543,7 @@ void MainWindow::onActionNouvelleChaineTriggered()
         return;
 
     const QModelIndex indexParent = calculerIndexParentInsertion(m_modele, indexSourceCourant());
-    auto chaine = std::make_unique<ChaineTaches>(tr("Nouvelle chaîne"));
+    auto chaine = std::make_unique<ChaineTaches>(genererTitreUnique(tr("Nouvelle chaîne")));
     AbstractTache* pointeurBrut = chaine.get();
 
     if (!m_modele->ajouterTache(std::move(chaine), indexParent))
@@ -557,6 +559,8 @@ void MainWindow::onActionNouvelleChaineTriggered()
 
         ui->treeViewNavigation->setCurrentIndex(nouvelIndexVue);
     }
+
+    mettreAJourPanneauDependances();
 }
 
 
@@ -567,7 +571,7 @@ void MainWindow::onActionNouveauWorkflowTriggered()
     }
 
     const QModelIndex indexParent = calculerIndexParentInsertion(m_modele, indexSourceCourant());
-    auto workflow = std::make_unique<Workflow>(tr("Nouveau workflow"));
+    auto workflow = std::make_unique<Workflow>(genererTitreUnique(tr("Nouveau workflow")));
     AbstractTache* pointeurBrut = workflow.get();
 
     if (!m_modele->ajouterTache(std::move(workflow), indexParent))
@@ -583,6 +587,56 @@ void MainWindow::onActionNouveauWorkflowTriggered()
             ui->treeViewNavigation->expand(nouvelIndexVue.parent());
 
         ui->treeViewNavigation->setCurrentIndex(nouvelIndexVue);
+    }
+
+    mettreAJourPanneauDependances();
+}
+
+void MainWindow::onAjouterDependance() {
+    Workflow* wf = workflowCourant();
+    if (!wf)
+        return;
+
+    const QString idSource = ui->comboBoxDepSource->currentData().toString();
+    const QString idDestination = ui->comboBoxDepDestination->currentData().toString();
+    const auto condition = ui->comboBoxDepCondition->currentData().value<ConditionDependance>();
+
+    if (idSource == idDestination) {
+        QMessageBox::warning(this, tr("Dépendance invalide"), tr("Un élément ne peut pas dépendre de lui-même."));
+        return;
+    }
+
+    AbstractTache* source = m_modele->trouverParId(idSource);
+    AbstractTache* destination = m_modele->trouverParId(idDestination);
+    if (!source || !destination)
+        return;
+
+    Dependance nouvelleDep(source, destination, condition);
+    if (!wf->ajouterDependance(nouvelleDep)) {
+        QMessageBox::warning(this, tr("Dépendance refusée"), tr("Impossible d'ajouter cette dépendance : elle existe déjà ou créerait un cycle bloquant."));
+        return;
+    }
+
+    mettreAJourPanneauDependances();
+    onModeleModifie();
+}
+
+void MainWindow::onSupprimerDependance() {
+    Workflow* wf = workflowCourant();
+    const int ligne = ui->tableWidgetDependances->currentRow();
+    if (!wf || ligne < 0)
+        return;
+
+    const QString idSource = ui->tableWidgetDependances->item(ligne, 0)->data(Qt::UserRole).toString();
+    const QString idDestination = ui->tableWidgetDependances->item(ligne, 2)->data(Qt::UserRole).toString();
+
+    const AbstractTache* source = m_modele->trouverParId(idSource);
+    const AbstractTache* destination = m_modele->trouverParId(idDestination);
+
+    if (wf->supprimerDependance(source, destination))
+    {
+        mettreAJourPanneauDependances();
+        onModeleModifie();
     }
 }
 
@@ -1046,6 +1100,7 @@ void MainWindow::onModeleModifie()
     rafraichirVisualisation();
     mettreAJourActions();
     mettreAJourBarreEtat();
+    mettreAJourPanneauDependances();
 }
 
 void MainWindow::onCycleDetecte(const QString& message)
@@ -1821,4 +1876,113 @@ void MainWindow::mettreAJourBoutonFiltre() {
         ui->toolButtonFiltre->setText(tr("Filtres (%1)").arg(nb));
     else
         ui->toolButtonFiltre->setText(tr("Filtres"));
+}
+
+QString MainWindow::genererTitreUnique(const QString& prefixe) const {
+    int numero = 1;
+    QString candidat;
+    do {
+        candidat = QString("%1 %2").arg(prefixe).arg(numero++);
+    } while (!m_modele->rechercher(candidat).isEmpty());
+    return candidat;
+}
+
+void MainWindow::initialiserPanneauDependances() {
+    // Remplissage fixe des conditions avec l'enum stocké dans userData
+    ui->comboBoxDepCondition->clear();
+    ui->comboBoxDepCondition->addItem(tr("Réussie (Succès)"), QVariant::fromValue(ConditionDependance::SUCCES));
+    ui->comboBoxDepCondition->addItem(tr("Échouée (Échec)"), QVariant::fromValue(ConditionDependance::ECHEC));
+    ui->comboBoxDepCondition->addItem(tr("Terminée (Fin)"), QVariant::fromValue(ConditionDependance::TERMINEE));
+
+    // Configuration de la table des dépendances
+    ui->tableWidgetDependances->setColumnCount(3);
+    ui->tableWidgetDependances->setHorizontalHeaderLabels({tr("Source (attendue)"), tr("Condition"), tr("Destination (bloquée)")});
+    ui->tableWidgetDependances->setSelectionBehavior(QAbstractItemView::SelectRows);
+    ui->tableWidgetDependances->setSelectionMode(QAbstractItemView::SingleSelection);
+    ui->tableWidgetDependances->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    ui->tableWidgetDependances->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+
+    connect(ui->pushButtonAjouterDep, &QPushButton::clicked,
+            this, &MainWindow::onAjouterDependance);
+    connect(ui->pushButtonSupprimerDep, &QPushButton::clicked,
+            this, &MainWindow::onSupprimerDependance);
+    connect(ui->tableWidgetDependances, &QTableWidget::itemSelectionChanged,
+            this, [this]() {
+                ui->pushButtonSupprimerDep->setEnabled(
+                    ui->tableWidgetDependances->currentRow() >= 0);
+            });
+}
+
+Workflow* MainWindow::workflowCourant() const {
+    AbstractTache* selection = elementSelectionne();
+    if (!selection)
+        return nullptr;
+
+    // 1. L'élément sélectionné est directement un Workflow
+    if (auto* wf = dynamic_cast<Workflow*>(selection))
+        return wf;
+
+    // 2. Ergonomie : si l'utilisateur sélectionne une tâche dans un Workflow,
+    //    on affiche quand même les dépendances de son Workflow parent
+    return dynamic_cast<Workflow*>(selection->parent());
+}
+
+void MainWindow::mettreAJourPanneauDependances() {
+    Workflow* wf = workflowCourant();
+
+    ui->comboBoxDepSource->clear();
+    ui->comboBoxDepDestination->clear();
+    ui->tableWidgetDependances->setRowCount(0);
+
+    const bool actif = (wf != nullptr);
+    ui->comboBoxDepSource->setEnabled(actif);
+    ui->comboBoxDepCondition->setEnabled(actif);
+    ui->comboBoxDepDestination->setEnabled(actif);
+    ui->tableWidgetDependances->setEnabled(actif);
+    ui->pushButtonSupprimerDep->setEnabled(false);
+
+    if (!wf)
+    {
+        ui->pushButtonAjouterDep->setEnabled(false);
+        return;
+    }
+
+    // 1. Remplir les ComboBox avec les enfants du Workflow (on stocke leur ID en userData)
+    for (const auto& enfant : wf->enfants())
+    {
+        ui->comboBoxDepSource->addItem(enfant->titre(), enfant->id());
+        ui->comboBoxDepDestination->addItem(enfant->titre(), enfant->id());
+    }
+
+    // Il faut au moins 2 enfants pour créer une dépendance
+    ui->pushButtonAjouterDep->setEnabled(wf->nombreEnfants() >= 2);
+
+    // Si une sous-tâche du workflow est sélectionnée, la pré-sélectionner comme destination
+    if (const AbstractTache* sel = elementSelectionne(); sel && sel != wf)
+    {
+        const int idx = ui->comboBoxDepDestination->findData(sel->id());
+        if (idx >= 0)
+            ui->comboBoxDepDestination->setCurrentIndex(idx);
+    }
+
+    // 2. Remplir le tableau des dépendances existantes
+    const auto& deps = wf->dependances();
+    ui->tableWidgetDependances->setRowCount(static_cast<int>(deps.size()));
+
+    for (int row = 0; row < static_cast<int>(deps.size()); ++row)
+    {
+        const Dependance& dep = deps[static_cast<std::size_t>(row)];
+
+        auto* itemSrc = new QTableWidgetItem(dep.source()->titre());
+        auto* itemCond = new QTableWidgetItem(conditionVersChaine(dep.condition()));
+        auto* itemDst = new QTableWidgetItem(dep.destination()->titre());
+
+        // Stocker les UUIDs pour retrouver les éléments sans risque de pointeur pendant
+        itemSrc->setData(Qt::UserRole, dep.source()->id());
+        itemDst->setData(Qt::UserRole, dep.destination()->id());
+
+        ui->tableWidgetDependances->setItem(row, 0, itemSrc);
+        ui->tableWidgetDependances->setItem(row, 1, itemCond);
+        ui->tableWidgetDependances->setItem(row, 2, itemDst);
+    }
 }

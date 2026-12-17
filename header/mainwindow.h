@@ -101,6 +101,9 @@ private slots:
     void onReinitialiserFiltres();
     void onFiltresModifies();
 
+    void onAjouterDependance();
+    void onSupprimerDependance();
+
 private:
     Ui::MainWindow *ui;
 
@@ -121,6 +124,11 @@ private:
     QList<QAction*> m_actionsEtat;
     QAction* m_actionEnRetard = nullptr;
 
+    // Dans private:
+    Workflow* workflowCourant() const;
+    void initialiserPanneauDependances();
+    void mettreAJourPanneauDependances();
+
     void initialiserVues();
     void initialiserConnexions();
     void initialiserValidateurs();
@@ -138,6 +146,6 @@ private:
     void initialiserMenuFiltre();
     void mettreAJourBoutonFiltre();
 
-    QTranslator m_traducteur;
+    QString genererTitreUnique(const QString& prefixe) const;
 };
 #endif // MAINWINDOW_H

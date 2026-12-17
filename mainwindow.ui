@@ -273,7 +273,7 @@
         <item>
          <widget class="QTabWidget" name="tabWidgetProprietes">
           <property name="currentIndex">
-           <number>0</number>
+           <number>4</number>
           </property>
           <widget class="QWidget" name="tabGeneral">
            <attribute name="title">
@@ -653,6 +653,61 @@
                </widget>
               </item>
              </layout>
+            </item>
+           </layout>
+          </widget>
+          <widget class="QWidget" name="tabDependance">
+           <attribute name="title">
+            <string>Dépendances</string>
+           </attribute>
+           <layout class="QVBoxLayout" name="verticalLayoutDependance">
+            <item>
+             <widget class="QComboBox" name="comboBoxDepSource"/>
+            </item>
+            <item>
+             <widget class="QComboBox" name="comboBoxDepCondition"/>
+            </item>
+            <item>
+             <widget class="QComboBox" name="comboBoxDepDestination"/>
+            </item>
+            <item>
+             <widget class="QPushButton" name="pushButtonAjouterDep">
+              <property name="text">
+               <string>Ajouter Dépendance</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="pushButtonSuprimerDep">
+              <property name="text">
+               <string>Suprimer Dépendance</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QTableWidget" name="tableWidgetDependnaces">
+              <property name="editTriggers">
+               <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+              </property>
+              <property name="selectionBehavior">
+               <enum>QAbstractItemView::SelectionBehavior::SelectRows</enum>
+              </property>
+              <column>
+               <property name="text">
+                <string>Nouvelle colonne</string>
+               </property>
+              </column>
+              <column>
+               <property name="text">
+                <string>Condition</string>
+               </property>
+              </column>
+              <column>
+               <property name="text">
+                <string>Destination</string>
+               </property>
+              </column>
+             </widget>
             </item>
            </layout>
           </widget>
