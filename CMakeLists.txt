@@ -38,7 +38,8 @@ qt_add_library(job_scheduler_modele STATIC
     header/iserialiseur.h    src/iserialiseur.cpp
     header/serialiseurjson.h src/serialiseurjson.cpp
     header/serialiseurxml.h  src/serialiseurxml.cpp
-    filtretachesproxymodel.h filtretachesproxymodel.cpp
+    # Fichiers du filtre pas encore poussés sur le dépôt : à réactiver (avec header/ et src/) quand ils le seront
+    # filtretachesproxymodel.h filtretachesproxymodel.cpp
 )
 
 target_include_directories(job_scheduler_modele PUBLIC

@@ -35,11 +35,16 @@ QModelIndex ModeleElements::index(int row, int column, const QModelIndex &parent
 
 QModelIndex ModeleElements::parent(const QModelIndex &child) const
 {
-    auto* parent = static_cast<AbstractTache*>(child.internalPointer());
-    if (!parent)
+    // internalPointer() contient l'élément lui-même (voir index()) : on remonte à son parent
+    auto* element = static_cast<AbstractTache*>(child.internalPointer());
+    if (!element)
         return QModelIndex();
 
-    return indexDepuisElement(parent, child.column());
+    TacheComposite* parentComposite = element->parent();
+    if (!parentComposite)
+        return QModelIndex(); // élément racine : pas de parent
+
+    return indexDepuisElement(parentComposite, 0); // par convention, le parent est en colonne 0
 }
 
 QVariant ModeleElements::data(const QModelIndex& index, int role) const {
