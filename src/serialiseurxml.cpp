@@ -169,23 +169,6 @@ void ecrireParametres(QXmlStreamWriter& writer, const QMap<QString, QString>& pa
     writer.writeEndElement();
 }
 
-void lireParametres(QXmlStreamReader& reader, Tache& tache)
-{
-    while (reader.readNextStartElement()) {
-        if (reader.name() == QLatin1String("parametre"))
-        {
-            const QXmlStreamAttributes attrs = reader.attributes();
-            const QString cle = attrs.value(QStringLiteral("cle")).toString();
-            const QString valeur = attrs.value(QStringLiteral("valeur")).toString();
-            if (!cle.isEmpty())
-                tache.setParametre(cle, valeur);
-            reader.skipCurrentElement();
-        }
-        else
-            reader.skipCurrentElement();
-    }
-}
-
 void ecrireDependancesEntrantes(QXmlStreamWriter& writer, const AbstractTache* element, const Workflow* workflowParent)
 {
     if (!workflowParent || !element)

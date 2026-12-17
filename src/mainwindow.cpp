@@ -624,8 +624,10 @@ void MainWindow::onActionReprendreTriggered()
         return;
 
     if (m_modele && m_modele->contientCycle())
+    {
         onCycleDetecte(tr("Impossible de reprendre : le modèle contient un cycle de dépendances."));
         return;
+    }
 
     // Simulateur::demarrer() relance le timer sur le temps simulé courant
     m_simulateur->demarrer();
