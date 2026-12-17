@@ -2,7 +2,7 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
-#include <QSortFilterProxyModel>
+#include "filtretachesproxymodel.h"
 #include <QGraphicsScene>
 #include <QUndoStack>
 #include <QTranslator>
@@ -98,11 +98,14 @@ private slots:
     void onElementMisAJour(AbstractTache* element);
     void onJournalMisAJour(const QString& idTache, const EntreeJournal& entree);
 
+    void onReinitialiserFiltres();
+    void onFiltresModifies();
+
 private:
     Ui::MainWindow *ui;
 
     ModeleElements* m_modele = nullptr;
-    QSortFilterProxyModel* m_proxyFiltre = nullptr;
+    FiltreTachesProxyModel* m_proxyFiltre = nullptr;
     QGraphicsScene* m_sceneVisualisation = nullptr;
     Simulateur* m_simulateur = nullptr;
     QUndoStack* m_pileAnnulation = nullptr;
@@ -112,6 +115,11 @@ private:
     bool m_estModifie = false;
     bool m_blocageSignauxProprietes = false;
     double m_facteurZoom = 1.0;
+
+    QMenu* m_menuFiltre = nullptr;
+    QList<QAction*> m_actionsType;
+    QList<QAction*> m_actionsEtat;
+    QAction* m_actionEnRetard = nullptr;
 
     void initialiserVues();
     void initialiserConnexions();
@@ -126,6 +134,9 @@ private:
     void mettreAJourBarreEtat();
     bool confirmerAbandonModifications();
     QModelIndex indexSourceCourant() const;
+
+    void initialiserMenuFiltre();
+    void mettreAJourBoutonFiltre();
 
     QTranslator m_traducteur;
 };

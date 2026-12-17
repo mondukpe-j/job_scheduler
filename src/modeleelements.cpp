@@ -43,9 +43,16 @@ QModelIndex ModeleElements::parent(const QModelIndex &child) const
 }
 
 QVariant ModeleElements::data(const QModelIndex& index, int role) const {
-    const AbstractTache* element = elementDepuisIndex(index);
+    AbstractTache* element = elementDepuisIndex(index);
     if (!element)
         return QVariant();
+
+    if (role == RoleEtatBrut)
+        return QVariant::fromValue(element->getEtat());
+    if (role == RoleEstEnRetard)
+        return element->estEnRetard();
+    if (role == RolePointeurElement)
+        return QVariant::fromValue(static_cast<void*>(element));
 
     if (role == Qt::DisplayRole)
         switch (index.column())

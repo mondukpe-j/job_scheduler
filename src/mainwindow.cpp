@@ -31,7 +31,6 @@
 #include <QMessageBox>
 #include <QPen>
 #include <QSignalBlocker>
-#include <QSortFilterProxyModel>
 #include <QTableWidgetItem>
 #include <QTime>
 #include <QUndoStack>
@@ -40,6 +39,10 @@
 #include <algorithm>
 #include <cmath>
 #include <type_traits>
+#include <QAction>
+#include <QMenu>
+#include <QToolButton>
+#include <set>
 
 namespace {
 
@@ -1157,7 +1160,7 @@ void MainWindow::onJournalMisAJour(const QString& idTache, const EntreeJournal& 
 void MainWindow::initialiserVues()
 {
     // 1. Proxy de filtrage et de tri pour l'arbre de navigation
-    m_proxyFiltre = new QSortFilterProxyModel(this);
+    m_proxyFiltre = new FiltreTachesProxyModel(this);
     m_proxyFiltre->setSourceModel(m_modele);
     m_proxyFiltre->setFilterCaseSensitivity(Qt::CaseInsensitive);
     m_proxyFiltre->setRecursiveFilteringEnabled(true); // Indispensable pour un arbre
@@ -1218,6 +1221,8 @@ void MainWindow::initialiserValidateurs()
 
 void MainWindow::initialiserConnexions()
 {
+
+    // Menu
     connect(ui->actionAfficherBarreOutils, &QAction::triggered, this, &MainWindow::onActionAfficherBarreOutilsTriggered);
     connect(ui->actionAfficherProprietes, &QAction::triggered, this, &MainWindow::onActionAfficherProprietesTriggered);
     connect(ui->actionAfficherVisualisation, &QAction::triggered, this, &MainWindow::onActionAfficherVisualisationTriggered);
@@ -1243,7 +1248,7 @@ void MainWindow::initialiserConnexions()
     connect(m_pileAnnulation, &QUndoStack::canUndoChanged, ui->actionAnnuler, &QAction::setEnabled);
     connect(m_pileAnnulation, &QUndoStack::canRedoChanged, ui->actionRetablir, &QAction::setEnabled);
 
-    // 6. Panneau Navigation (recherche et sélection)
+    // Panneau Navigation (recherche et sélection)
     connect(ui->lineEditRecherche, &QLineEdit::textChanged, this, &MainWindow::onRechercheModifiee);
 
     if (QItemSelectionModel* selection = ui->treeViewNavigation->selectionModel())
@@ -1252,12 +1257,12 @@ void MainWindow::initialiserConnexions()
     // Optionnel : menu contextuel sur l'arbre
     // connect(ui->treeViewNavigation, &QTreeView::customContextMenuRequested, this, &MainWindow::onMenuContextuelArbre);
 
-    // 7. Panneau Visualisation (contrôles de zoom)
+    // Panneau Visualisation (contrôles de zoom)
     connect(ui->btnZoomIn, &QToolButton::clicked, this, &MainWindow::onZoomIn);
     connect(ui->btnZoomOut, &QToolButton::clicked, this, &MainWindow::onZoomOut);
     connect(ui->btnZoomReset, &QToolButton::clicked, this, &MainWindow::onZoomReset);
 
-    // 8. Panneau Propriétés — Onglet 1 : Général
+    // Panneau Propriétés — Onglet 1 : Général
     connect(ui->lineEditTitre, &QLineEdit::editingFinished, this, &MainWindow::onProprietesGeneralesModifiees);
     connect(ui->plainTextDescription, &QPlainTextEdit::textChanged, this, &MainWindow::onProprietesGeneralesModifiees);
     connect(ui->comboBoxEtat, &QComboBox::currentIndexChanged, this, &MainWindow::onProprietesGeneralesModifiees);
@@ -1265,30 +1270,36 @@ void MainWindow::initialiserConnexions()
     connect(ui->lineEditCommande, &QLineEdit::editingFinished, this, &MainWindow::onProprietesGeneralesModifiees);
     connect(ui->timeEditDureePrevue, &QTimeEdit::timeChanged, this, &MainWindow::onProprietesGeneralesModifiees);
 
-    // 9. Panneau Propriétés — Onglet 2 : Planification
+    // Panneau Propriétés — Onglet 2 : Planification
     connect(ui->comboBoxTypePlanification, &QComboBox::currentIndexChanged, this, &MainWindow::onPlanificationModifiee);
     connect(ui->dateTimeDebut, &QDateTimeEdit::dateTimeChanged, this, &MainWindow::onPlanificationModifiee);
     connect(ui->timeEditFrequence, &QTimeEdit::timeChanged, this, &MainWindow::onPlanificationModifiee);
 
-    // 10. Panneau Propriétés — Onglet 3 : Ressources
+    // Panneau Propriétés — Onglet 3 : Ressources
     connect(ui->spinBoxNombreMachines, &QSpinBox::valueChanged, this, &MainWindow::onRessourcesModifiees);
     connect(ui->spinBoxNombreCoeurs, &QSpinBox::valueChanged, this, &MainWindow::onRessourcesModifiees);
     connect(ui->timeEditTempsMaximal, &QTimeEdit::timeChanged, this, &MainWindow::onRessourcesModifiees);
 
-    // 11. Panneau Propriétés — Onglet 4 : Journal
+    // Panneau Propriétés — Onglet 4 : Journal
     connect(ui->btnEffacerJournal, &QPushButton::clicked, this, &MainWindow::onEffacerJournal);
 
-    // 12. Modèle (ModeleElements)
+    // Modèle (ModeleElements)
     connect(m_modele, &ModeleElements::modeleModifie, this, &MainWindow::onModeleModifie);
     connect(m_modele, &ModeleElements::cycleDetecte, this, &MainWindow::onCycleDetecte);
 
-    // 13. Simulateur (adapter les noms de signaux à votre classe Simulateur)
+    // Simulateur (adapter les noms de signaux à votre classe Simulateur)
     if (m_simulateur) {
         connect(m_simulateur, &Simulateur::elementMisAJour, this, &MainWindow::onSimulationMiseAJour);
         connect(m_simulateur, &Simulateur::etatSimulateurModifie, this, &MainWindow::mettreAJourActions);
         connect(m_simulateur, &Simulateur::tempsSimuleModifie, this, &MainWindow::onTempsSimuleModifie);
         connect(m_simulateur, &Simulateur::journalMisAJour, this, &MainWindow::onJournalMisAJour);
     }
+
+    connect(ui->lineEditRecherche, &QLineEdit::textChanged, this, [this](const QString& texte) {
+        m_proxyFiltre->setFiltreTitre(texte);
+        if (!texte.trimmed().isEmpty())
+            ui->treeViewNavigation->expandAll();
+    });
 }
 
 void MainWindow::chargerPreferences()
@@ -1698,4 +1709,116 @@ QModelIndex MainWindow::indexSourceCourant() const
         return m_proxyFiltre->mapToSource(indexVue);
 
     return indexVue;
+}
+
+void MainWindow::initialiserMenuFiltre() {
+    m_menuFiltre = new QMenu(this);
+
+    // --- Section Type ---
+    m_menuFiltre->addSection(tr("Type d'élément"));
+    const QStringList types = {
+        QStringLiteral("Tâche"),
+        QStringLiteral("Chaîne"),
+        QStringLiteral("Workflow")
+    };
+    for (const QString& type : types)
+    {
+        QAction* action = m_menuFiltre->addAction(type);
+        action->setCheckable(true);
+        action->setData(type);
+        m_actionsType.append(action);
+        connect(action, &QAction::toggled, this, &MainWindow::onFiltresModifies);
+    }
+
+    // --- Section État ---
+    m_menuFiltre->addSection(tr("État"));
+    const QList<Etat> etats = {
+        Etat::EN_ATTENTE,
+        Etat::EN_COURS,
+        Etat::REUSSIE,
+        Etat::ECHOUEE,
+        Etat::ANNULEE,
+        Etat::IGNOREE
+    };
+    for (Etat etat : etats)
+    {
+        QAction* action = m_menuFiltre->addAction(etatVersChaine(etat));
+        action->setCheckable(true);
+        action->setData(QVariant::fromValue(etat));
+        m_actionsEtat.append(action);
+        connect(action, &QAction::toggled, this, &MainWindow::onFiltresModifies);
+    }
+
+    // --- Section Retard ---
+    m_menuFiltre->addSeparator();
+    m_actionEnRetard = m_menuFiltre->addAction(tr("En retard uniquement"));
+    m_actionEnRetard->setCheckable(true);
+    connect(m_actionEnRetard, &QAction::toggled, this, &MainWindow::onFiltresModifies);
+
+    // --- Action de réinitialisation ---
+    m_menuFiltre->addSeparator();
+    QAction* actionReset = m_menuFiltre->addAction(tr("Réinitialiser les filtres"));
+    connect(actionReset, &QAction::triggered, this, &MainWindow::onReinitialiserFiltres);
+
+    // Attacher le menu au QToolButton
+    ui->toolButtonFiltre->setMenu(m_menuFiltre);
+    ui->toolButtonFiltre->setPopupMode(QToolButton::InstantPopup);
+    mettreAJourBoutonFiltre();
+}
+
+void MainWindow::onFiltresModifies() {
+    // 1. Collecter les types cochés
+    QSet<QString> typesSelectionnes;
+    for (const QAction* action : m_actionsType)
+        if (action->isChecked())
+            typesSelectionnes.insert(action->data().toString());
+
+    // 2. Collecter les états cochés
+    std::set<Etat> etatsSelectionnes;
+    for (const QAction* action : m_actionsEtat)
+        if (action->isChecked())
+            etatsSelectionnes.insert(action->data().value<Etat>());
+
+    // 3. Appliquer au proxy
+    m_proxyFiltre->setTypesActifs(typesSelectionnes);
+    m_proxyFiltre->setEtatsActifs(etatsSelectionnes);
+    m_proxyFiltre->setUniquementEnRetard(m_actionEnRetard->isChecked());
+
+    // Déplier l'arbre si un filtre est actif pour voir immédiatement les sous-tâches trouvées
+    if (m_proxyFiltre->nombreFiltresActifs() > 0)
+        ui->treeViewNavigation->expandAll();
+
+    mettreAJourBoutonFiltre();
+}
+
+void MainWindow::onReinitialiserFiltres() {
+    // Bloquer les signaux pour éviter de recalculer le filtre à chaque décochage
+    for (QAction* action : m_actionsType)
+    {
+        QSignalBlocker bloqueur(action);
+        action->setChecked(false);
+    }
+    for (QAction* action : m_actionsEtat)
+    {
+        QSignalBlocker bloqueur(action);
+        action->setChecked(false);
+    }
+    {
+        QSignalBlocker bloqueur(m_actionEnRetard);
+        m_actionEnRetard->setChecked(false);
+    }
+
+
+    ui->lineEditRecherche->clear();
+
+    m_proxyFiltre->reinitialiserFiltres();
+    mettreAJourBoutonFiltre();
+}
+
+void MainWindow::mettreAJourBoutonFiltre() {
+    const int nb = m_proxyFiltre->nombreFiltresActifs();
+    if (nb > 0)
+        ui->toolButtonFiltre->setText(tr("Filtres (%1)").arg(nb));
+    else
+        ui->toolButtonFiltre->setText(tr("Filtres"));
 }
