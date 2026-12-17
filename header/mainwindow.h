@@ -2,6 +2,7 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
+#include <QPoint>
 #include "filtretachesproxymodel.h"
 #include <QGraphicsScene>
 #include <QUndoStack>
@@ -131,7 +132,9 @@ private:
     QList<QAction*> m_actionsEtat;
     QAction* m_actionEnRetard = nullptr;
 
-    // Dans private:
+    QPoint m_posClicVisu;
+    bool m_clicVisuEnCours = false;
+
     Workflow* workflowCourant() const;
     void initialiserPanneauDependances();
     void mettreAJourPanneauDependances();
@@ -154,5 +157,8 @@ private:
     void mettreAJourBoutonFiltre();
 
     QString genererTitreUnique(const QString& prefixe) const;
+    bool eventFilter(QObject* obj, QEvent* event) override;
+    void deselectionnerTout();
+    void selectionnerElement(AbstractTache* element);
 };
 #endif // MAINWINDOW_H

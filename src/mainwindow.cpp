@@ -13,6 +13,10 @@
 #include "serialiseurjson.h"
 #include "serialiseurxml.h"
 
+#include <QApplication>
+#include <QEvent>
+#include <QGraphicsItem>
+#include <QMouseEvent>
 #include <QGraphicsPathItem>
 #include <QGraphicsPolygonItem>
 #include <QPainterPath>
@@ -49,6 +53,8 @@ namespace {
 constexpr double VITESSE_MIN = 1.0;
 constexpr double VITESSE_MAX = 64.0; // Modifiable jusqu'à 3600.0 (limite de Simulateur::setVitesse)
 constexpr double FACTEUR_VITESSE = 2.0;
+
+constexpr int ROLE_ID_GRAPHIQUE = 0;
 
 qint64 dureeEnSecondes(Duration d)
 {
@@ -1268,6 +1274,10 @@ void MainWindow::initialiserVues()
 
     // 4. Proportions initiales du splitter (avant restauration éventuelle par QSettings)
     ui->splitterCentral->setSizes({260, 560, 380});
+
+    // Détection des clics dans le vide (arbre) et des clics / désélections dans la vue graphique
+    ui->treeViewNavigation->viewport()->installEventFilter(this);
+    ui->graphicsViewVisualisation->viewport()->installEventFilter(this);
 }
 
 void MainWindow::initialiserValidateurs()
@@ -1630,6 +1640,7 @@ void MainWindow::rafraichirVisualisation()
 
         auto* boite = m_sceneVisualisation->addRect(rect, bordure, fond);
         boite->setZValue(1.0);
+        boite->setData(ROLE_ID_GRAPHIQUE, elem->id());
 
         // Titre, type et progression
         auto* texte = m_sceneVisualisation->addText(QStringLiteral("%1\n[%2] %3%").arg(elem->titre(), elem->typeElement(), QString::number(std::lround(elem->getProgression()))));
@@ -2041,3 +2052,123 @@ void MainWindow::onActionRalentirTriggered()
     mettreAJourBarreEtat();
 }
 
+bool MainWindow::eventFilter(QObject* obj, QEvent* event)
+{
+    // 1. Clic gauche dans le vide du QTreeView -> désélection complète
+    if (obj == ui->treeViewNavigation->viewport() &&
+        event->type() == QEvent::MouseButtonPress)
+    {
+        auto* mouseEvent = static_cast<QMouseEvent*>(event);
+        if (mouseEvent->button() == Qt::LeftButton)
+        {
+            const QModelIndex idx = ui->treeViewNavigation->indexAt(mouseEvent->position().toPoint());
+            if (!idx.isValid())
+                deselectionnerTout();
+        }
+    }
+
+    // 2. Clic gauche dans le QGraphicsView -> sélection d'un élément ou clic dans le vide
+    if (obj == ui->graphicsViewVisualisation->viewport())
+    {
+        if (event->type() == QEvent::MouseButtonPress)
+        {
+            auto* mouseEvent = static_cast<QMouseEvent*>(event);
+            if (mouseEvent->button() == Qt::LeftButton)
+            {
+                m_clicVisuEnCours = true;
+                m_posClicVisu = mouseEvent->position().toPoint();
+            }
+        }
+        else if (event->type() == QEvent::MouseButtonRelease)
+        {
+            auto* mouseEvent = static_cast<QMouseEvent*>(event);
+            if (mouseEvent->button() == Qt::LeftButton && m_clicVisuEnCours)
+            {
+                m_clicVisuEnCours = false;
+                const QPoint posRelache = mouseEvent->position().toPoint();
+
+                // Si la souris a bougé, c'est un déplacement de la vue (ScrollHandDrag) : on ne touche pas à la sélection
+                if ((posRelache - m_posClicVisu).manhattanLength() < QApplication::startDragDistance())
+                {
+                    AbstractTache* cible = nullptr;
+                    const QList<QGraphicsItem*> itemsSousCurseur = ui->graphicsViewVisualisation->items(posRelache);
+                    for (QGraphicsItem* item : itemsSousCurseur)
+                    {
+                        const QVariant idVar = item->data(ROLE_ID_GRAPHIQUE);
+                        if (idVar.isValid() && m_modele)
+                        {
+                            cible = m_modele->trouverParId(idVar.toString());
+                            break;
+                        }
+                    }
+
+                    if (cible)
+                        selectionnerElement(cible);
+                    else
+                        deselectionnerTout();
+                }
+            }
+        }
+    }
+
+    return QMainWindow::eventFilter(obj, event);
+}
+
+void MainWindow::deselectionnerTout()
+{
+    if (QItemSelectionModel* selection = ui->treeViewNavigation->selectionModel())
+    {
+        selection->clearSelection();
+        // Indispensable : clearSelection() seul laisse currentIndex() sur l'ancien élément
+        selection->setCurrentIndex(QModelIndex(), QItemSelectionModel::Clear);
+    }
+
+    // Sécurité si l'élément sélectionné était masqué par un filtre dans l'arbre
+    if (m_elementSelectionne != nullptr)
+    {
+        m_elementSelectionne = nullptr;
+        afficherProprietes(nullptr);
+        rafraichirVisualisation();
+        mettreAJourActions();
+        mettreAJourPanneauDependances();
+    }
+}
+
+void MainWindow::selectionnerElement(AbstractTache* element)
+{
+    if (!element || !m_modele)
+    {
+        deselectionnerTout();
+        return;
+    }
+
+    const QModelIndex indexSource = m_modele->indexDepuisElement(element, ModeleElements::ColTitre);
+    const QModelIndex indexVue = (m_proxyFiltre && indexSource.isValid()) ? m_proxyFiltre->mapFromSource(indexSource) : indexSource;
+
+    if (indexVue.isValid())
+    {
+        // Déplie les conteneurs parents pour rendre la ligne visible dans le QTreeView
+        for (QModelIndex p = indexVue.parent(); p.isValid(); p = p.parent())
+            ui->treeViewNavigation->expand(p);
+
+        if (QItemSelectionModel* selection = ui->treeViewNavigation->selectionModel())
+        {
+            selection->setCurrentIndex(indexVue, QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows);
+        }
+        ui->treeViewNavigation->scrollTo(indexVue);
+    }
+    else
+    {
+        // Élément présent dans la scène mais actuellement masqué dans l'arbre par un filtre
+        if (QItemSelectionModel* selection = ui->treeViewNavigation->selectionModel())
+        {
+            selection->clearSelection();
+            selection->setCurrentIndex(QModelIndex(), QItemSelectionModel::Clear);
+        }
+        m_elementSelectionne = element;
+        afficherProprietes(m_elementSelectionne);
+        rafraichirVisualisation();
+        mettreAJourActions();
+        mettreAJourPanneauDependances();
+    }
+}
