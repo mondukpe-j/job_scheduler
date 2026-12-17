@@ -205,7 +205,7 @@ QModelIndex calculerIndexParentInsertion(const ModeleElements* modele, const QMo
 
     AbstractTache* cible = modele->elementDepuisIndex(indexSelectionne);
     if (dynamic_cast<TacheComposite*>(cible) != nullptr)
-        return indexSelectionne;
+        return indexSelectionne.siblingAtColumn(0);
 
     return indexSelectionne.parent();
 }
@@ -862,13 +862,21 @@ void MainWindow::onProprietesGeneralesModifiees()
 
     bool modifie = false;
 
-    // 1. Titre (avec contrôle du validateur et du setter métier)
+    // 1. Titre (avec contrôle du validateur, d'unicité et du setter métier)
     if (ui->lineEditTitre->hasAcceptableInput())
     {
         const QString nouveauTitre = ui->lineEditTitre->text().trimmed();
         if (nouveauTitre != m_elementSelectionne->titre())
         {
-            if (m_elementSelectionne->setTitre(nouveauTitre))
+            if (m_modele && m_modele->titreExisteDeja(nouveauTitre, m_elementSelectionne))
+            {
+                const QSignalBlocker b(ui->lineEditTitre);
+                ui->lineEditTitre->setText(m_elementSelectionne->titre());
+                const QString msg = tr("Le titre « %1 » est déjà utilisé par un autre élément.").arg(nouveauTitre);
+                ui->statusbar->showMessage(msg, 4000);
+                QMessageBox::warning(this, tr("Renommage refusé"), msg);
+            }
+            else if (m_elementSelectionne->setTitre(nouveauTitre))
                 modifie = true;
             else
             {
@@ -1314,6 +1322,11 @@ void MainWindow::initialiserConnexions()
 
     if (QItemSelectionModel* selection = ui->treeViewNavigation->selectionModel())
         connect(selection, &QItemSelectionModel::currentChanged, this, &MainWindow::onSelectionChangee);
+
+    connect(m_modele, &ModeleElements::titreRefuse, this, [this](const QString& message) {
+        ui->statusbar->showMessage(message, 4000);
+        QMessageBox::warning(this, tr("Renommage refusé"), message);
+    });
 
     // Optionnel : menu contextuel sur l'arbre
     // connect(ui->treeViewNavigation, &QTreeView::customContextMenuRequested, this, &MainWindow::onMenuContextuelArbre);

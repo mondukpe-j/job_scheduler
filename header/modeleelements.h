@@ -54,7 +54,7 @@ public:
     Qt::ItemFlags flags(const QModelIndex& index) const override;
     QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override;
 
-    // Opérations métier du diagramme
+    // Opérations métiers
     bool ajouterTache(std::unique_ptr<AbstractTache> element, const QModelIndex& parentIndex = QModelIndex());
     bool supprimerTache(const QString& id);
     QList<AbstractTache*> rechercher(const QString& titre) const;
@@ -69,17 +69,20 @@ public:
     QModelIndex indexDepuisElement(const AbstractTache* element, int colonne = 0) const;
     AbstractTache* trouverParId(const QString& id) const;
     const std::vector<std::unique_ptr<AbstractTache>>& racines() const;
+    bool titreExisteDeja(const QString& titre, const AbstractTache* elementExclu = nullptr) const;
 
     void notifierModification(const AbstractTache* element);
 
 signals:
     void modeleModifie();
     void cycleDetecte(const QString& message);
+    void titreRefuse(const QString& message);
 
 private:
     AbstractTache* trouverParIdRecursif(AbstractTache* courant, const QString& id) const;
     void rechercherRecursif(AbstractTache* courant, const QString& titre, QList<AbstractTache*>& resultats) const;
     bool contientCycleRecursif(const AbstractTache* courant) const;
+    bool titreExisteDejaRecursif(const AbstractTache* courant, const QString& titreNettoye, const AbstractTache* elementExclu) const;
 
     /* m_taches contient uniquement les taches racines.
      * Les tâches contenues par une tâche composites sont uniquement détenues par celle dernière.*/

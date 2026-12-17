@@ -96,10 +96,15 @@ bool ModeleElements::setData(const QModelIndex &index, const QVariant &value, in
     case ColTitre:
     {
         const QString nouveauTitre = value.toString().trimmed();
-        // Contrôle de saisie côté modèle : on refuse un titre vide ou inchangé
-        if (nouveauTitre.isEmpty() || nouveauTitre == element->titre()) {
+        if (nouveauTitre.isEmpty() || nouveauTitre == element->titre())
+            return false;
+
+        if (titreExisteDeja(nouveauTitre, element))
+        {
+            emit titreRefuse(tr("Le titre « %1 » est déjà utilisé par un autre élément.").arg(nouveauTitre));
             return false;
         }
+
         element->setTitre(nouveauTitre);
         emit dataChanged(index, index, {Qt::DisplayRole, Qt::EditRole});
         break;
@@ -219,26 +224,32 @@ bool ModeleElements::ajouterTache(std::unique_ptr<AbstractTache> element, const 
 
     if (!parentIndex.isValid())
     {
-        // Insertion à la racine : la future ligne sera à la fin du vecteur
         const int nouvelleLigne = static_cast<int>(m_taches.size());
 
         beginInsertRows(QModelIndex(), nouvelleLigne, nouvelleLigne);
         element->setParent(nullptr);
         m_taches.push_back(std::move(element));
         endInsertRows();
+
+        emit modeleModifie();
         return true;
     }
 
     // Insertion dans une TacheComposite (Chaîne ou Workflow)
     auto* composite = dynamic_cast<TacheComposite*>(elementDepuisIndex(parentIndex));
     if (!composite)
-        return false; // On ne peut pas ajouter d'enfant à une simple Tache
+        return false;
 
+    // Toujours utiliser la colonne 0 du parent pour beginInsertRows()
+    const QModelIndex parentCol0 = indexDepuisElement(composite, 0);
     const int nouvelleLigne = composite->nombreEnfants();
 
-    beginInsertRows(parentIndex, nouvelleLigne, nouvelleLigne);
+    beginInsertRows(parentCol0, nouvelleLigne, nouvelleLigne);
     composite->ajouterElement(std::move(element));
     endInsertRows();
+
+    notifierModification(composite); // Recalcule la progression du conteneur parent
+    emit modeleModifie();
     return true;
 }
 
@@ -263,6 +274,8 @@ bool ModeleElements::supprimerTache(const QString& id)
 
     // 3. Confirmer à Qt que le conteneur est à jour
     endRemoveRows();
+
+    emit modeleModifie();
     return true;
 }
 
@@ -450,8 +463,7 @@ void ModeleElements::vider() {
     emit modeleModifie();
 }
 
-bool ModeleElements::contientCycleRecursif(const AbstractTache *courant) const
-{
+bool ModeleElements::contientCycleRecursif(const AbstractTache *courant) const {
     if (!courant)
         return false;
 
@@ -462,6 +474,35 @@ bool ModeleElements::contientCycleRecursif(const AbstractTache *courant) const
     if (const auto* composite = dynamic_cast<const TacheComposite*>(courant))
         for (const auto& enfant : composite->enfants())
             if (contientCycleRecursif(enfant.get()))
+                return true;
+
+    return false;
+}
+
+bool ModeleElements::titreExisteDeja(const QString& titre, const AbstractTache* elementExclu) const {
+    const QString titreNettoye = titre.trimmed();
+    if (titreNettoye.isEmpty())
+        return false;
+
+    for (const auto& racine : m_taches)
+        if (titreExisteDejaRecursif(racine.get(), titreNettoye, elementExclu))
+            return true;
+
+    return false;
+}
+
+bool ModeleElements::titreExisteDejaRecursif(const AbstractTache* courant, const QString& titreNettoye, const AbstractTache* elementExclu) const
+{
+    if (!courant)
+        return false;
+
+    // On ignore l'élément lui-même (permet par ex. de corriger la casse "tâche 1" -> "Tâche 1")
+    if (courant != elementExclu && courant->titre().trimmed().compare(titreNettoye, Qt::CaseInsensitive) == 0)
+        return true;
+
+    if (const auto* composite = dynamic_cast<const TacheComposite*>(courant))
+        for (const auto& enfant : composite->enfants())
+            if (titreExisteDejaRecursif(enfant.get(), titreNettoye, elementExclu))
                 return true;
 
     return false;
