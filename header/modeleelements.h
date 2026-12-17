@@ -8,6 +8,7 @@
  */
 
 #include "abstracttache.h"
+#include "iserialiseur.h"
 #include <QAbstractItemModel>
 #include <QList>
 #include <memory>

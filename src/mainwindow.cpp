@@ -10,6 +10,8 @@
 #include "dependance.h"
 #include "workflow.h"
 #include "Types.h"
+#include "serialiseurjson.h"
+#include "serialiseurxml.h"
 
 #include <QGraphicsPathItem>
 #include <QGraphicsPolygonItem>
@@ -19,6 +21,7 @@
 #include <QBrush>
 #include <QColor>
 #include <QFileInfo>
+#include <QFileDialog>
 #include <QFont>
 #include <QGraphicsLineItem>
 #include <QGraphicsRectItem>
@@ -395,8 +398,8 @@ void MainWindow::onActionExporterXMLTriggered()
     if (!m_modele)
         return;
 
-    const SerialiseurXMml serialiseurXML;
-    const QString extXml = serialiseurJson.extensionParDefaut(); // "task"
+    const SerialiseurXml serialiseurXml;
+    const QString extXml = serialiseurXml.extensionParDefaut(); // "task"
 
     QString chemin = QFileDialog::getSaveFileName(this, tr("Exporter au format XML"), m_cheminFichierCourant.isEmpty() ? QString() : QFileInfo(m_cheminFichierCourant).completeBaseName() + QLatin1Char('.') + extXml, tr("Fichier XML (*.%1)").arg(extXml));
 
@@ -419,10 +422,7 @@ void MainWindow::onActionExporterXMLTriggered()
 void MainWindow::onActionQuitterTriggered()
 {
     if (!confirmerAbandonModifications())
-    {
-        event->ignore();
         return;
-    }
 
     if (m_simulateur && (m_simulateur->estActif() || m_simulateur->tempsSimule().isValid()))
         m_simulateur->arreter();

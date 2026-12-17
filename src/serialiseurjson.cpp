@@ -31,10 +31,7 @@ namespace {
 
 qint64 dureeEnSecondes(Duration d)
 {
-    if constexpr (std::is_arithmetic_v<Duration>)
-        return static_cast<qint64>(d);
-    else
-        return static_cast<qint64>(d.count());
+    return static_cast<qint64>(d.count());
 }
 
 Duration secondesEnDuree(qint64 secondes)
@@ -292,9 +289,11 @@ std::unique_ptr<AbstractTache> SerialiseurJson::deserialiserElement(const QJsonO
             deserialiserJournal(obj.value(QStringLiteral("journal")).toArray(), tache->journal());
 
         if (obj.value(QStringLiteral("parametres")).isObject())
+        {
             const QJsonObject objParams = obj.value(QStringLiteral("parametres")).toObject();
             for (auto it = objParams.constBegin(); it != objParams.constEnd(); ++it)
                 tache->setParametre(it.key(), it.value().toString());
+        }
 
         element = std::move(tache);
     }
