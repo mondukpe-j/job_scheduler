@@ -66,3 +66,12 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+
+# Réglages des éditeurs (propres à chaque machine)
+.vscode/
+.qtcreator/
+CMakeLists.txt.user*
+
+# Sujets du projet (documents de l enseignant, hors code)
+Meta-projet_modifié.pdf
+Projet-LOA-2026.pdf
