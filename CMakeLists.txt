@@ -95,3 +95,40 @@ if(DOXYGEN_FOUND)
         VERBATIM
     )
 endif()
+
+# ---------------------------------------------------------------------------
+# Archive transportable des sources : cmake --build build --target archive
+# Produit build/job_scheduler.tar.gz (sans build/ ni doc/), qui se décompresse
+# dans un dossier job_scheduler/. Ne dépend pas de git.
+# ---------------------------------------------------------------------------
+set(DOSSIER_ARCHIVE ${CMAKE_BINARY_DIR}/archive/job_scheduler)
+add_custom_target(archive
+    COMMAND ${CMAKE_COMMAND} -E rm -rf ${CMAKE_BINARY_DIR}/archive
+    COMMAND ${CMAKE_COMMAND} -E make_directory ${DOSSIER_ARCHIVE}
+    COMMAND ${CMAKE_COMMAND} -E copy
+            CMakeLists.txt Doxyfile mainwindow.ui README.md LICENSE
+            ${DOSSIER_ARCHIVE}
+    COMMAND ${CMAKE_COMMAND} -E copy_directory header   ${DOSSIER_ARCHIVE}/header
+    COMMAND ${CMAKE_COMMAND} -E copy_directory src      ${DOSSIER_ARCHIVE}/src
+    COMMAND ${CMAKE_COMMAND} -E copy_directory docs     ${DOSSIER_ARCHIVE}/docs
+    COMMAND ${CMAKE_COMMAND} -E copy_directory exemples ${DOSSIER_ARCHIVE}/exemples
+    COMMAND ${CMAKE_COMMAND} -E copy_directory cmake    ${DOSSIER_ARCHIVE}/cmake
+    COMMAND ${CMAKE_COMMAND} -E chdir ${CMAKE_BINARY_DIR}/archive
+            ${CMAKE_COMMAND} -E tar czf ${CMAKE_BINARY_DIR}/job_scheduler.tar.gz job_scheduler
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+    COMMENT "Création de l'archive job_scheduler.tar.gz"
+    VERBATIM
+)
+
+# ---------------------------------------------------------------------------
+# Listing du code : cmake --build build --target listing
+# Rassemble tous les .h et .cpp dans build/listing.txt (script cmake/listing.cmake).
+# ---------------------------------------------------------------------------
+add_custom_target(listing
+    COMMAND ${CMAKE_COMMAND}
+            -DSOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}
+            -DSORTIE=${CMAKE_BINARY_DIR}/listing.txt
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/listing.cmake
+    COMMENT "Génération du listing du code"
+    VERBATIM
+)
