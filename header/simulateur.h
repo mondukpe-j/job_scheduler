@@ -62,6 +62,32 @@ public:
      */
     bool estActif() const;
 
+    /**
+     * @brief Exporte un rapport textuel complet de la simulation courante et des journaux dans un fichier.
+     * @param cheminFichier Chemin du fichier texte de sortie.
+     * @return true si l'écriture a réussi, false en cas d'erreur d'ouverture ou d'absence de modèle.
+     */
+    bool enregistrer(const QString& cheminFichier) const;
+
+    /**
+     * @brief Configure les ressources matérielles du cluster avant une simulation.
+     * @param nombreMachines Nombre total de machines disponibles (>= 1).
+     * @param coeursParMachine Nombre de cœurs identique sur chaque machine (>= 1).
+     */
+    void configurerRessources(int nombreMachines, int coeursParMachine);
+
+    /** @brief Retourne le nombre total de machines configurées. */
+    int nombreMachines() const;
+
+    /** @brief Retourne le nombre de cœurs par machine. */
+    int coeursParMachine() const;
+
+    /** @brief Retourne la capacité totale du cluster en cœurs (machines * cœurs/machine). */
+    int coeursTotaux() const;
+
+    /** @brief Retourne le nombre total de cœurs actuellement libres sur l'ensemble des machines. */
+    int coeursLibresTotaux() const;
+
 public slots:
     /**
      * @brief Démarre ou reprend la simulation temporelle.
@@ -109,32 +135,6 @@ public slots:
      * @param element Élément à exécuter immédiatement.
      */
     void simulerExecution(AbstractTache* element);
-
-    /**
-     * @brief Exporte un rapport textuel complet de la simulation courante et des journaux dans un fichier.
-     * @param cheminFichier Chemin du fichier texte de sortie.
-     * @return true si l'écriture a réussi, false en cas d'erreur d'ouverture ou d'absence de modèle.
-     */
-    bool enregistrer(const QString& cheminFichier) const;
-
-    /**
-     * @brief Configure les ressources matérielles du cluster avant une simulation.
-     * @param nombreMachines Nombre total de machines disponibles (>= 1).
-     * @param coeursParMachine Nombre de cœurs identique sur chaque machine (>= 1).
-     */
-    void configurerRessources(int nombreMachines, int coeursParMachine);
-
-    /** @brief Retourne le nombre total de machines configurées. */
-    int nombreMachines() const;
-
-    /** @brief Retourne le nombre de cœurs par machine. */
-    int coeursParMachine() const;
-
-    /** @brief Retourne la capacité totale du cluster en cœurs (machines * cœurs/machine). */
-    int coeursTotaux() const;
-
-    /** @brief Retourne le nombre total de cœurs actuellement libres sur l'ensemble des machines. */
-    int coeursLibresTotaux() const;
 
 signals:
     /**

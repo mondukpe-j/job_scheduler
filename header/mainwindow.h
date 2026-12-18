@@ -112,30 +112,6 @@ private slots:
     /** @brief Affiche la boîte de dialogue « À propos » présentant l'application, ses auteurs et la version de Qt. */
     void onActionAProposTriggered();
 
-    /**
-     * @brief Slot associé à l'action d'affichage du panneau de navigation (visibilité pilotée par mainwindow.ui).
-     * @param checked Nouvel état coché de l'action.
-     */
-    void onActionAfficherNavigationTriggered(bool checked);
-
-    /**
-     * @brief Slot associé à l'action d'affichage du panneau de visualisation (visibilité pilotée par mainwindow.ui).
-     * @param checked Nouvel état coché de l'action.
-     */
-    void onActionAfficherVisualisationTriggered(bool checked);
-
-    /**
-     * @brief Slot associé à l'action d'affichage du panneau de propriétés (visibilité pilotée par mainwindow.ui).
-     * @param checked Nouvel état coché de l'action.
-     */
-    void onActionAfficherProprietesTriggered(bool checked);
-
-    /**
-     * @brief Slot associé à l'action d'affichage de la barre d'outils (visibilité pilotée par mainwindow.ui).
-     * @param checked Nouvel état coché de l'action.
-     */
-    void onActionAfficherBarreOutilsTriggered(bool checked);
-
     // Navigation & Visualisation
 
     /**
@@ -242,6 +218,9 @@ private slots:
 
     /** @brief Divise par deux la vitesse de la simulation jusqu'à la borne minimale autorisée (VITESSE_MIN). */
     void onActionRalentirTriggered();
+
+    /** @brief Met à jour les ressources globales du simulateur et l'affichage de la capacité totale. */
+    void onRessourcesSimulationModifiees();
 
 private:
     Ui::MainWindow *ui; /**< Interface utilisateur générée depuis mainwindow.ui. */
@@ -358,14 +337,6 @@ private:
      * @param element Élément métier à sélectionner (désélectionne tout si nullptr).
      */
     void selectionnerElement(AbstractTache* element);
-
-    /**
-     * @brief Ouvre une boîte de dialogue demandant le nombre de machines et de cœurs par machine.
-     * @param nbMachines Valeur initiale et résultat du nombre de machines.
-     * @param coeursParMachine Valeur initiale et résultat du nombre de cœurs par machine.
-     * @return true si l'utilisateur a validé, false s'il a annulé.
-     */
-    bool demanderRessourcesSimulation(int& nbMachines, int& coeursParMachine);
 };
 
 #endif // MAINWINDOW_H

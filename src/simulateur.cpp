@@ -142,12 +142,12 @@ bool simulerTacheImmediatement(Tache* tache, const QDateTime& horodatage, const 
 
 Simulateur::Simulateur(ModeleElements* modele, QObject* parent)
     : QObject(parent)
+    , m_coeursLibresParMachine(1, 1)
     , m_tempsSimule() // Reste invalide jusqu'au premier démarrage (permet de distinguer arrêt et pause)
     , m_vitesse(1.0)
     , m_actif(false)
     , m_modele(modele)
     , m_timer(new QTimer(this))
-    , m_coeursLibresParMachine(1, 1)
 {
     m_timer->setInterval(1000);
     connect(m_timer, &QTimer::timeout, this, &Simulateur::surTickTimer);
@@ -727,8 +727,10 @@ bool Simulateur::allouerRessources(const Tache* tache)
     }
 
     // 5. Validation effective de la réservation
-    for (const auto& [idxMachine, coeursPris] : allocation)
+    std::for_each(allocation.begin(), allocation.end(), [this](const auto& paire) {
+        const auto& [idxMachine, coeursPris] = paire;
         m_coeursLibresParMachine[static_cast<std::size_t>(idxMachine)] -= coeursPris;
+    });
 
     m_allocations.insert(tache, allocation);
     return true;
@@ -740,11 +742,12 @@ void Simulateur::libererRessources(const Tache* tache)
     if (it == m_allocations.end())
         return;
 
-    for (const auto& [idxMachine, coeursPris] : it.value())
-    {
-        if (idxMachine >= 0 && idxMachine < static_cast<int>(m_coeursLibresParMachine.size()))
-            m_coeursLibresParMachine[static_cast<std::size_t>(idxMachine)] += coeursPris;
-    }
+    std::for_each(it.value().begin(), it.value().end(), [this](const auto& paire) {
+    const auto& [idxMachine, coeursPris] = paire;
+
+    if (idxMachine >= 0 && idxMachine < static_cast<int>(m_coeursLibresParMachine.size()))
+      m_coeursLibresParMachine[static_cast<std::size_t>(idxMachine)] += coeursPris;
+    });
 
     m_allocations.erase(it);
 }

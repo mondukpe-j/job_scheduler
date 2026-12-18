@@ -36,7 +36,7 @@
     <item>
      <widget class="QSplitter" name="splitterCentral">
       <property name="orientation">
-       <enum>Qt::Horizontal</enum>
+       <enum>Qt::Orientation::Horizontal</enum>
       </property>
       <property name="handleWidth">
        <number>6</number>
@@ -94,10 +94,10 @@
            <iconset theme="QIcon::ThemeIcon::SystemSearch"/>
           </property>
           <property name="popupMode">
-           <enum>QToolButton::InstantPopup</enum>
+           <enum>QToolButton::ToolButtonPopupMode::InstantPopup</enum>
           </property>
           <property name="toolButtonStyle">
-           <enum>Qt::ToolButtonTextBesideIcon</enum>
+           <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
           </property>
           <property name="autoRaise">
            <bool>true</bool>
@@ -117,13 +117,13 @@
         <item>
          <widget class="QTreeView" name="treeViewNavigation">
           <property name="editTriggers">
-           <set>QAbstractItemView::DoubleClicked|QAbstractItemView::EditKeyPressed</set>
+           <set>QAbstractItemView::EditTrigger::DoubleClicked|QAbstractItemView::EditTrigger::EditKeyPressed</set>
           </property>
           <property name="alternatingRowColors">
            <bool>true</bool>
           </property>
           <property name="selectionBehavior">
-           <enum>QAbstractItemView::SelectRows</enum>
+           <enum>QAbstractItemView::SelectionBehavior::SelectRows</enum>
           </property>
           <property name="animated">
            <bool>true</bool>
@@ -178,7 +178,7 @@
           <item>
            <spacer name="horizontalSpacerVisu">
             <property name="orientation">
-             <enum>Qt::Horizontal</enum>
+             <enum>Qt::Orientation::Horizontal</enum>
             </property>
             <property name="sizeHint" stdset="0">
              <size>
@@ -223,7 +223,7 @@
         <item>
          <widget class="QGraphicsView" name="graphicsViewVisualisation">
           <property name="dragMode">
-           <enum>QGraphicsView::ScrollHandDrag</enum>
+           <enum>QGraphicsView::DragMode::ScrollHandDrag</enum>
           </property>
          </widget>
         </item>
@@ -539,60 +539,148 @@
            <attribute name="title">
             <string>Ressources</string>
            </attribute>
-           <layout class="QFormLayout" name="formLayoutRessources">
-            <property name="horizontalSpacing">
+           <layout class="QVBoxLayout" name="verticalLayoutRessources">
+            <property name="spacing">
              <number>10</number>
             </property>
-            <property name="verticalSpacing">
-             <number>8</number>
-            </property>
-            <item row="0" column="0">
-             <widget class="QLabel" name="lblNombreMachines">
-              <property name="text">
-               <string>Nombre de machines :</string>
+            <item>
+             <widget class="QGroupBox" name="groupBoxRessourcesTache">
+              <property name="title">
+               <string>Tâche sélectionnée</string>
               </property>
+              <layout class="QFormLayout" name="formLayoutRessources">
+               <property name="horizontalSpacing">
+                <number>10</number>
+               </property>
+               <property name="verticalSpacing">
+                <number>8</number>
+               </property>
+               <item row="0" column="0">
+                <widget class="QLabel" name="lblNombreMachines">
+                 <property name="text">
+                  <string>Nombre de machines :</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="0" column="1">
+                <widget class="QSpinBox" name="spinBoxNombreMachines">
+                 <property name="minimum">
+                  <number>1</number>
+                 </property>
+                 <property name="maximum">
+                  <number>1024</number>
+                 </property>
+                </widget>
+               </item>
+               <item row="1" column="0">
+                <widget class="QLabel" name="lblNombreCoeurs">
+                 <property name="text">
+                  <string>Nombre de cœurs :</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="1" column="1">
+                <widget class="QSpinBox" name="spinBoxNombreCoeurs">
+                 <property name="minimum">
+                  <number>1</number>
+                 </property>
+                 <property name="maximum">
+                  <number>4096</number>
+                 </property>
+                </widget>
+               </item>
+               <item row="2" column="0">
+                <widget class="QLabel" name="lblTempsMaximal">
+                 <property name="text">
+                  <string>Temps maximal :</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="2" column="1">
+                <widget class="QTimeEdit" name="timeEditTempsMaximal">
+                 <property name="displayFormat">
+                  <string>HH:mm:ss</string>
+                 </property>
+                </widget>
+               </item>
+              </layout>
              </widget>
             </item>
-            <item row="0" column="1">
-             <widget class="QSpinBox" name="spinBoxNombreMachines">
-              <property name="minimum">
-               <number>1</number>
+            <item>
+             <widget class="QGroupBox" name="groupBoxRessourcesSimulation">
+              <property name="title">
+               <string>Simulation (ressources globales)</string>
               </property>
-              <property name="maximum">
-               <number>1024</number>
-              </property>
+              <layout class="QFormLayout" name="formLayoutRessourcesSimulation">
+               <property name="horizontalSpacing">
+                <number>10</number>
+               </property>
+               <property name="verticalSpacing">
+                <number>8</number>
+               </property>
+               <item row="0" column="0">
+                <widget class="QLabel" name="lblSimNombreMachines">
+                 <property name="text">
+                  <string>Machines disponibles :</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="0" column="1">
+                <widget class="QSpinBox" name="spinBoxSimNombreMachines">
+                 <property name="minimum">
+                  <number>1</number>
+                 </property>
+                 <property name="maximum">
+                  <number>1024</number>
+                 </property>
+                </widget>
+               </item>
+               <item row="1" column="0">
+                <widget class="QLabel" name="lblSimCoeursParMachine">
+                 <property name="text">
+                  <string>Cœurs par machine :</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="1" column="1">
+                <widget class="QSpinBox" name="spinBoxSimCoeursParMachine">
+                 <property name="minimum">
+                  <number>1</number>
+                 </property>
+                 <property name="maximum">
+                  <number>4096</number>
+                 </property>
+                </widget>
+               </item>
+               <item row="2" column="0">
+                <widget class="QLabel" name="lblSimCapaciteTotaleTitre">
+                 <property name="text">
+                  <string>Capacité totale :</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="2" column="1">
+                <widget class="QLabel" name="lblSimCapaciteTotale">
+                 <property name="text">
+                  <string>1 cœur(s)</string>
+                 </property>
+                </widget>
+               </item>
+              </layout>
              </widget>
             </item>
-            <item row="1" column="0">
-             <widget class="QLabel" name="lblNombreCoeurs">
-              <property name="text">
-               <string>Nombre de cœurs :</string>
+            <item>
+             <spacer name="verticalSpacerRessources">
+              <property name="orientation">
+               <enum>Qt::Orientation::Vertical</enum>
               </property>
-             </widget>
-            </item>
-            <item row="1" column="1">
-             <widget class="QSpinBox" name="spinBoxNombreCoeurs">
-              <property name="minimum">
-               <number>1</number>
+              <property name="sizeHint" stdset="0">
+               <size>
+                <width>20</width>
+                <height>40</height>
+               </size>
               </property>
-              <property name="maximum">
-               <number>4096</number>
-              </property>
-             </widget>
-            </item>
-            <item row="2" column="0">
-             <widget class="QLabel" name="lblTempsMaximal">
-              <property name="text">
-               <string>Temps maximal :</string>
-              </property>
-             </widget>
-            </item>
-            <item row="2" column="1">
-             <widget class="QTimeEdit" name="timeEditTempsMaximal">
-              <property name="displayFormat">
-               <string>HH:mm:ss</string>
-              </property>
-             </widget>
+             </spacer>
             </item>
            </layout>
           </widget>
@@ -607,13 +695,13 @@
             <item>
              <widget class="QTableWidget" name="tableWidgetJournal">
               <property name="editTriggers">
-               <set>QAbstractItemView::NoEditTriggers</set>
+               <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
               </property>
               <property name="alternatingRowColors">
                <bool>true</bool>
               </property>
               <property name="selectionBehavior">
-               <enum>QAbstractItemView::SelectRows</enum>
+               <enum>QAbstractItemView::SelectionBehavior::SelectRows</enum>
               </property>
               <attribute name="horizontalHeaderStretchLastSection">
                <bool>true</bool>
@@ -635,7 +723,7 @@
               <item>
                <spacer name="horizontalSpacerJournal">
                 <property name="orientation">
-                 <enum>Qt::Horizontal</enum>
+                 <enum>Qt::Orientation::Horizontal</enum>
                 </property>
                 <property name="sizeHint" stdset="0">
                  <size>
@@ -687,10 +775,10 @@
             <item>
              <widget class="QTableWidget" name="tableWidgetDependances">
               <property name="editTriggers">
-               <set>QAbstractItemView::NoEditTriggers</set>
+               <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
               </property>
               <property name="selectionBehavior">
-               <enum>QAbstractItemView::SelectRows</enum>
+               <enum>QAbstractItemView::SelectionBehavior::SelectRows</enum>
               </property>
               <column>
                <property name="text">
@@ -720,6 +808,14 @@
    </layout>
   </widget>
   <widget class="QMenuBar" name="menubar">
+   <property name="geometry">
+    <rect>
+     <x>0</x>
+     <y>0</y>
+     <width>1280</width>
+     <height>25</height>
+    </rect>
+   </property>
    <widget class="QMenu" name="menuFichier">
     <property name="title">
      <string>&amp;Fichier</string>
@@ -761,16 +857,6 @@
     <addaction name="actionAccelerer"/>
     <addaction name="actionRalentir"/>
    </widget>
-   <widget class="QMenu" name="menuAffichage">
-    <property name="title">
-     <string>A&amp;ffichage</string>
-    </property>
-    <addaction name="actionAfficherNavigation"/>
-    <addaction name="actionAfficherVisualisation"/>
-    <addaction name="actionAfficherProprietes"/>
-    <addaction name="separator"/>
-    <addaction name="actionAfficherBarreOutils"/>
-   </widget>
    <widget class="QMenu" name="menuAide">
     <property name="title">
      <string>Ai&amp;de</string>
@@ -782,7 +868,6 @@
    <addaction name="menuEdition"/>
    <addaction name="menuAjouter"/>
    <addaction name="menuExecution"/>
-   <addaction name="menuAffichage"/>
    <addaction name="menuAide"/>
   </widget>
   <widget class="QToolBar" name="toolBar">
@@ -793,7 +878,7 @@
     <bool>false</bool>
    </property>
    <property name="toolButtonStyle">
-    <enum>Qt::ToolButtonTextBesideIcon</enum>
+    <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
    </property>
    <attribute name="toolBarArea">
     <enum>TopToolBarArea</enum>
@@ -969,50 +1054,6 @@
     <string>F8</string>
    </property>
   </action>
-  <action name="actionAfficherNavigation">
-   <property name="checkable">
-    <bool>true</bool>
-   </property>
-   <property name="checked">
-    <bool>true</bool>
-   </property>
-   <property name="text">
-    <string>Panneau de &amp;navigation</string>
-   </property>
-  </action>
-  <action name="actionAfficherVisualisation">
-   <property name="checkable">
-    <bool>true</bool>
-   </property>
-   <property name="checked">
-    <bool>true</bool>
-   </property>
-   <property name="text">
-    <string>Panneau de &amp;visualisation</string>
-   </property>
-  </action>
-  <action name="actionAfficherProprietes">
-   <property name="checkable">
-    <bool>true</bool>
-   </property>
-   <property name="checked">
-    <bool>true</bool>
-   </property>
-   <property name="text">
-    <string>Panneau de &amp;propriétés</string>
-   </property>
-  </action>
-  <action name="actionAfficherBarreOutils">
-   <property name="checkable">
-    <bool>true</bool>
-   </property>
-   <property name="checked">
-    <bool>true</bool>
-   </property>
-   <property name="text">
-    <string>Barre d'&amp;outils</string>
-   </property>
-  </action>
   <action name="actionDocumentation">
    <property name="text">
     <string>&amp;Documentation</string>
@@ -1057,70 +1098,6 @@
     <hint type="destinationlabel">
      <x>639</x>
      <y>389</y>
-    </hint>
-   </hints>
-  </connection>
-  <connection>
-   <sender>actionAfficherNavigation</sender>
-   <signal>toggled(bool)</signal>
-   <receiver>panelNavigation</receiver>
-   <slot>setVisible(bool)</slot>
-   <hints>
-    <hint type="sourcelabel">
-     <x>-1</x>
-     <y>-1</y>
-    </hint>
-    <hint type="destinationlabel">
-     <x>140</x>
-     <y>400</y>
-    </hint>
-   </hints>
-  </connection>
-  <connection>
-   <sender>actionAfficherVisualisation</sender>
-   <signal>toggled(bool)</signal>
-   <receiver>panelVisualisation</receiver>
-   <slot>setVisible(bool)</slot>
-   <hints>
-    <hint type="sourcelabel">
-     <x>-1</x>
-     <y>-1</y>
-    </hint>
-    <hint type="destinationlabel">
-     <x>600</x>
-     <y>400</y>
-    </hint>
-   </hints>
-  </connection>
-  <connection>
-   <sender>actionAfficherProprietes</sender>
-   <signal>toggled(bool)</signal>
-   <receiver>panelProprietes</receiver>
-   <slot>setVisible(bool)</slot>
-   <hints>
-    <hint type="sourcelabel">
-     <x>-1</x>
-     <y>-1</y>
-    </hint>
-    <hint type="destinationlabel">
-     <x>1080</x>
-     <y>400</y>
-    </hint>
-   </hints>
-  </connection>
-  <connection>
-   <sender>actionAfficherBarreOutils</sender>
-   <signal>toggled(bool)</signal>
-   <receiver>toolBar</receiver>
-   <slot>setVisible(bool)</slot>
-   <hints>
-    <hint type="sourcelabel">
-     <x>-1</x>
-     <y>-1</y>
-    </hint>
-    <hint type="destinationlabel">
-     <x>639</x>
-     <y>40</y>
     </hint>
    </hints>
   </connection>

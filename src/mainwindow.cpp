@@ -663,49 +663,21 @@ void MainWindow::onSupprimerDependance() {
     }
 }
 
-
-bool MainWindow::demanderRessourcesSimulation(int& nbMachines, int& coeursParMachine)
+void MainWindow::onRessourcesSimulationModifiees()
 {
-    QDialog dialogue(this);
-    dialogue.setWindowTitle(tr("Ressources disponibles pour la simulation"));
-    dialogue.setModal(true);
+    const int nbMachines = ui->spinBoxSimNombreMachines->value();
+    const int coeursParMachine = ui->spinBoxSimCoeursParMachine->value();
 
-    auto* layout = new QFormLayout(&dialogue);
+    ui->lblSimCapaciteTotale->setText(
+        tr("%1 cœur(s) (%2 × %3)")
+            .arg(nbMachines * coeursParMachine)
+            .arg(nbMachines)
+            .arg(coeursParMachine));
 
-    auto* spinMachines = new QSpinBox(&dialogue);
-    spinMachines->setRange(1, 1024);
-    spinMachines->setValue(std::max(1, nbMachines));
+    if (m_simulateur && !m_simulateur->estActif() && !m_simulateur->tempsSimule().isValid())
+        m_simulateur->configurerRessources(nbMachines, coeursParMachine);
 
-    auto* spinCoeurs = new QSpinBox(&dialogue);
-    spinCoeurs->setRange(1, 4096);
-    spinCoeurs->setValue(std::max(1, coeursParMachine));
-
-    auto* lblResume = new QLabel(&dialogue);
-    auto mettreAJourResume = [lblResume, spinMachines, spinCoeurs]() {
-        const int m = spinMachines->value();
-        const int c = spinCoeurs->value();
-        lblResume->setText(tr("Capacité totale : %1 cœur(s) (%2 machine(s) × %3 cœur(s))").arg(m * c).arg(m).arg(c));
-    };
-    mettreAJourResume();
-
-    connect(spinMachines, &QSpinBox::valueChanged, &dialogue, mettreAJourResume);
-    connect(spinCoeurs, &QSpinBox::valueChanged, &dialogue, mettreAJourResume);
-
-    layout->addRow(tr("Nombre de machines :"), spinMachines);
-    layout->addRow(tr("Cœurs par machine :"), spinCoeurs);
-    layout->addRow(lblResume);
-
-    auto* boutons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialogue);
-    connect(boutons, &QDialogButtonBox::accepted, &dialogue, &QDialog::accept);
-    connect(boutons, &QDialogButtonBox::rejected, &dialogue, &QDialog::reject);
-    layout->addRow(boutons);
-
-    if (dialogue.exec() != QDialog::Accepted)
-        return false;
-
-    nbMachines = spinMachines->value();
-    coeursParMachine = spinCoeurs->value();
-    return true;
+    mettreAJourBarreEtat();
 }
 
 void MainWindow::onActionDemarrerTriggered()
@@ -725,12 +697,10 @@ void MainWindow::onActionDemarrerTriggered()
         return;
     }
 
-    int nbMachines = m_simulateur->nombreMachines();
-    int coeursParMachine = m_simulateur->coeursParMachine();
-    if (!demanderRessourcesSimulation(nbMachines, coeursParMachine))
-        return; // Annulation par l'utilisateur
+    m_simulateur->configurerRessources(
+        ui->spinBoxSimNombreMachines->value(),
+        ui->spinBoxSimCoeursParMachine->value());
 
-    m_simulateur->configurerRessources(nbMachines, coeursParMachine);
     m_simulateur->demarrer();
     mettreAJourActions();
     mettreAJourBarreEtat();
@@ -816,30 +786,6 @@ void MainWindow::onActionAProposTriggered()
            "<p><b>Auteurs :</b> ASSOGBA Jean-Marie &amp; BARRO Lamine</p>"
            "<p><b>Framework :</b> Qt %1</p>")
             .arg(QStringLiteral(QT_VERSION_STR)));
-}
-
-
-void MainWindow::onActionAfficherNavigationTriggered(bool /*checked*/)
-{
-
-}
-
-
-void MainWindow::onActionAfficherVisualisationTriggered(bool /*checked*/)
-{
-
-}
-
-
-void MainWindow::onActionAfficherProprietesTriggered(bool /*checked*/)
-{
-
-}
-
-
-void MainWindow::onActionAfficherBarreOutilsTriggered(bool /*checked*/)
-{
-
 }
 
 void MainWindow::onSelectionChangee(const QModelIndex& courant, const QModelIndex& precedent)
@@ -1234,13 +1180,17 @@ void MainWindow::onEtatSimulateurModifie(bool actif)
     ui->treeViewNavigation->setEditTriggers(actif ? QAbstractItemView::NoEditTriggers : (QAbstractItemView::DoubleClicked | QAbstractItemView::EditKeyPressed));
 
     // Verrouille les onglets d'édition mais laisse l'onglet Journal consultable en direct
+    const bool simEnPause = (m_simulateur && !actif && m_simulateur->tempsSimule().isValid());
     const bool editionAutorisee = (!actif && m_elementSelectionne != nullptr);
     const bool estTache = (dynamic_cast<const Tache*>(m_elementSelectionne) != nullptr);
 
     ui->tabGeneral->setEnabled(editionAutorisee);
     ui->tabPlanification->setEnabled(editionAutorisee);
-    ui->tabRessources->setEnabled(editionAutorisee && estTache);
+    ui->tabRessources->setEnabled(true);
+    ui->groupBoxRessourcesTache->setEnabled(editionAutorisee && estTache);
+    ui->groupBoxRessourcesSimulation->setEnabled(!actif && !simEnPause);
     ui->tabJournal->setEnabled(m_elementSelectionne != nullptr && estTache);
+    ui->tabDependance->setEnabled(editionAutorisee);
     ui->btnEffacerJournal->setEnabled(
         editionAutorisee && estTache && ui->tableWidgetJournal->rowCount() > 0);
 
@@ -1371,10 +1321,6 @@ void MainWindow::initialiserConnexions()
 {
 
     // Menu
-    connect(ui->actionAfficherBarreOutils, &QAction::triggered, this, &MainWindow::onActionAfficherBarreOutilsTriggered);
-    connect(ui->actionAfficherProprietes, &QAction::triggered, this, &MainWindow::onActionAfficherProprietesTriggered);
-    connect(ui->actionAfficherVisualisation, &QAction::triggered, this, &MainWindow::onActionAfficherVisualisationTriggered);
-    connect(ui->actionAfficherNavigation, &QAction::triggered, this, &MainWindow::onActionAfficherNavigationTriggered);
     connect(ui->actionAPropos, &QAction::triggered, this, &MainWindow::onActionAProposTriggered);
     connect(ui->actionDocumentation, &QAction::triggered, this, &MainWindow::onActionDocumentationTriggered);
     connect(ui->actionArreter, &QAction::triggered, this, &MainWindow::onActionArreterTriggered);
@@ -1488,7 +1434,7 @@ void MainWindow::chargerPreferences()
     settings.endGroup();
 
     // Visibilité des panneaux (les actions sont déjà connectées à setVisible dans mainwindow.ui)
-    settings.beginGroup(QStringLiteral("Affichage"));
+    /*settings.beginGroup(QStringLiteral("Affichage"));
     ui->actionAfficherNavigation->setChecked(
         settings.value(QStringLiteral("navigation"), true).toBool());
     ui->actionAfficherVisualisation->setChecked(
@@ -1496,7 +1442,7 @@ void MainWindow::chargerPreferences()
     ui->actionAfficherProprietes->setChecked(
         settings.value(QStringLiteral("proprietes"), true).toBool());
     ui->actionAfficherBarreOutils->setChecked(
-        settings.value(QStringLiteral("barreOutils"), true).toBool());
+        settings.value(QStringLiteral("barreOutils"), true).toBool()); */
 
     const int onglet = settings.value(QStringLiteral("ongletProprietes"), 0).toInt();
     if (onglet >= 0 && onglet < ui->tabWidgetProprietes->count()) {
@@ -1508,6 +1454,17 @@ void MainWindow::chargerPreferences()
     ui->graphicsViewVisualisation->resetTransform();
     ui->graphicsViewVisualisation->scale(m_facteurZoom, m_facteurZoom);
     settings.endGroup();
+
+    settings.beginGroup(QStringLiteral("Simulation"));
+    {
+        const QSignalBlocker bM(ui->spinBoxSimNombreMachines);
+        const QSignalBlocker bC(ui->spinBoxSimCoeursParMachine);
+        ui->spinBoxSimNombreMachines->setValue(settings.value(QStringLiteral("machines"), 1).toInt());
+        ui->spinBoxSimCoeursParMachine->setValue(settings.value(QStringLiteral("coeursParMachine"), 1).toInt());
+    }
+    settings.endGroup();
+
+    onRessourcesSimulationModifiees();
 }
 
 void MainWindow::sauvegarderPreferences()
@@ -1522,12 +1479,13 @@ void MainWindow::sauvegarderPreferences()
     settings.endGroup();
 
     settings.beginGroup(QStringLiteral("Affichage"));
-    settings.setValue(QStringLiteral("navigation"), ui->actionAfficherNavigation->isChecked());
-    settings.setValue(QStringLiteral("visualisation"), ui->actionAfficherVisualisation->isChecked());
-    settings.setValue(QStringLiteral("proprietes"), ui->actionAfficherProprietes->isChecked());
-    settings.setValue(QStringLiteral("barreOutils"), ui->actionAfficherBarreOutils->isChecked());
     settings.setValue(QStringLiteral("ongletProprietes"), ui->tabWidgetProprietes->currentIndex());
     settings.setValue(QStringLiteral("zoom"), m_facteurZoom);
+    settings.endGroup();
+
+    settings.beginGroup(QStringLiteral("Simulation"));
+    settings.setValue(QStringLiteral("machines"), ui->spinBoxSimNombreMachines->value());
+    settings.setValue(QStringLiteral("coeursParMachine"), ui->spinBoxSimCoeursParMachine->value());
     settings.endGroup();
 }
 
@@ -1549,9 +1507,21 @@ void MainWindow::afficherProprietes(AbstractTache* element)
     const QSignalBlocker bCoeurs(ui->spinBoxNombreCoeurs);
     const QSignalBlocker bTempsMax(ui->timeEditTempsMaximal);
 
+    const bool simActive = (m_simulateur && m_simulateur->estActif());
+    const bool simEnPause = (m_simulateur && !simActive && m_simulateur->tempsSimule().isValid());
+
+    // On garde le QTabWidget et l'onglet Ressources actifs pour permettre de configurer la simulation à tout moment
+    ui->tabWidgetProprietes->setEnabled(true);
+    ui->tabRessources->setEnabled(true);
+    ui->groupBoxRessourcesSimulation->setEnabled(!simActive && !simEnPause);
+
     if (!element)
     {
-        ui->tabWidgetProprietes->setEnabled(false);
+        ui->tabGeneral->setEnabled(false);
+        ui->tabPlanification->setEnabled(false);
+        ui->groupBoxRessourcesTache->setEnabled(false);
+        ui->tabJournal->setEnabled(false);
+        ui->tabDependance->setEnabled(false);
 
         ui->lineEditId->clear();
         ui->lineEditType->clear();
@@ -1577,6 +1547,9 @@ void MainWindow::afficherProprietes(AbstractTache* element)
         m_blocageSignauxProprietes = false;
         return;
     }
+
+    ui->tabGeneral->setEnabled(!simActive);
+    ui->tabDependance->setEnabled(!simActive);
 
     ui->tabWidgetProprietes->setEnabled(true);
 
@@ -1611,7 +1584,7 @@ void MainWindow::afficherProprietes(AbstractTache* element)
     }
 
     // --- Onglet 2 : Planification (présente sur tout AbstractTache) ---
-    ui->tabPlanification->setEnabled(true);
+    ui->tabPlanification->setEnabled(!simActive);
     const Planification& planif = element->planification();
     const bool estRecurrente = (planif.gettype() == TypePlanification::RECURRENTE);
 
@@ -1626,8 +1599,8 @@ void MainWindow::afficherProprietes(AbstractTache* element)
     if (prochaine.isValid())
         ui->dateTimeProchaineExecution->setDateTime(prochaine);
 
-    // --- Onglet 3 : Ressources (uniquement pour Tache) ---
-    ui->tabRessources->setEnabled(estTache);
+    // --- Onglet 3 : Ressources (section Tâche uniquement pour Tache ; section Simulation toujours visible) ---
+    ui->groupBoxRessourcesTache->setEnabled(estTache && !simActive);
     if (estTache)
     {
         const Ressources& res = tache->ressources();
@@ -1939,15 +1912,22 @@ void MainWindow::initialiserMenuFiltre() {
 void MainWindow::onFiltresModifies() {
     // 1. Collecter les types cochés
     QSet<QString> typesSelectionnes;
-    for (const QAction* action : m_actionsType)
+    /*for (const QAction* action : m_actionsType)
+        if (action->isChecked())
+            typesSelectionnes.insert(action->data().toString());*/
+
+    std::for_each(m_actionsType.cbegin(), m_actionsType.cend(), [&typesSelectionnes](const QAction* action){
         if (action->isChecked())
             typesSelectionnes.insert(action->data().toString());
+    });
 
     // 2. Collecter les états cochés
     std::set<Etat> etatsSelectionnes;
-    for (const QAction* action : m_actionsEtat)
+    std::for_each(m_actionsEtat.cbegin(), m_actionsEtat.cend(), [&etatsSelectionnes](const QAction* action){
         if (action->isChecked())
             etatsSelectionnes.insert(action->data().value<Etat>());
+    });
+
 
     // 3. Appliquer au proxy
     m_proxyFiltre->setTypesActifs(typesSelectionnes);
@@ -1963,16 +1943,14 @@ void MainWindow::onFiltresModifies() {
 
 void MainWindow::onReinitialiserFiltres() {
     // Bloquer les signaux pour éviter de recalculer le filtre à chaque décochage
-    for (QAction* action : m_actionsType)
-    {
+    std::for_each(m_actionsType.begin(), m_actionsType.end(), [](QAction* action){
         QSignalBlocker bloqueur(action);
         action->setChecked(false);
-    }
-    for (QAction* action : m_actionsEtat)
-    {
+    });
+    std::for_each(m_actionsEtat.begin(), m_actionsEtat.end(), [](QAction* action){
         QSignalBlocker bloqueur(action);
         action->setChecked(false);
-    }
+    });
     {
         QSignalBlocker bloqueur(m_actionEnRetard);
         m_actionEnRetard->setChecked(false);
