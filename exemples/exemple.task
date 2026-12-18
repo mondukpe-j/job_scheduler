@@ -1,0 +1,961 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gestionnaire>
+    <workflow id="2dbb3d60-e383-41da-a9d0-546f0a14aa45" titre="Livraison">
+        <description>Pipeline complet : build, tests, déploiement</description>
+        <echeance>2026-12-21T08:00:00</echeance>
+        <statut>EN_ATTENTE</statut>
+        <planification>
+            <type>PONCTUELLE</type>
+            <dateDebut>2026-12-18T08:27:43</dateDebut>
+        </planification>
+        <chaine id="139ef070-43a1-4040-9a54-1d4cac60fe87" titre="Build">
+            <description>Préparation puis compilation</description>
+            <statut>EN_ATTENTE</statut>
+            <planification>
+                <type>PONCTUELLE</type>
+                <dateDebut>2026-12-18T08:27:43</dateDebut>
+            </planification>
+            <tache id="eae1866b-3fcf-4e11-9c63-d048871e26b9" titre="Récupérer les sources">
+                <description>Met à jour le dépôt local</description>
+                <duree>8</duree>
+                <statut>EN_ATTENTE</statut>
+                <commande>git pull --rebase</commande>
+                <ressources>
+                    <machines>1</machines>
+                    <coeurs>1</coeurs>
+                    <tempsMaximal>1200</tempsMaximal>
+                </ressources>
+                <planification>
+                    <type>PONCTUELLE</type>
+                    <dateDebut>2026-12-18T08:27:43</dateDebut>
+                </planification>
+            </tache>
+            <tache id="a7b0828e-6fcf-43d3-860b-dff902db111b" titre="Compiler">
+                <description>Compile en mode release</description>
+                <duree>30</duree>
+                <statut>EN_ATTENTE</statut>
+                <commande>cmake --build build</commande>
+                <ressources>
+                    <machines>2</machines>
+                    <coeurs>8</coeurs>
+                    <tempsMaximal>600</tempsMaximal>
+                </ressources>
+                <planification>
+                    <type>PONCTUELLE</type>
+                    <dateDebut>2026-12-18T08:27:43</dateDebut>
+                </planification>
+                <parametres>
+                    <parametre cle="cible" valeur="release"/>
+                    <parametre cle="jobs" valeur="8"/>
+                </parametres>
+            </tache>
+            <tache id="c125e86a-6bd6-49c0-b624-775ac97323f5" titre="Lier">
+                <description>Édition de liens</description>
+                <duree>6</duree>
+                <statut>EN_ATTENTE</statut>
+                <commande>ld -o app *.o</commande>
+                <ressources>
+                    <machines>1</machines>
+                    <coeurs>1</coeurs>
+                    <tempsMaximal>1200</tempsMaximal>
+                </ressources>
+                <planification>
+                    <type>PONCTUELLE</type>
+                    <dateDebut>2026-12-18T08:27:43</dateDebut>
+                </planification>
+            </tache>
+        </chaine>
+        <workflow id="6cf20d9b-6a64-4c01-9d99-90da9fd96430" titre="Tests">
+            <description>Tests exécutés en parallèle</description>
+            <statut>EN_ATTENTE</statut>
+            <planification>
+                <type>PONCTUELLE</type>
+                <dateDebut>2026-12-18T08:27:43</dateDebut>
+            </planification>
+            <tache id="93238c04-d9f2-46de-aff7-568b0f1cd319" titre="Tests unitaires">
+                <description>Tests rapides</description>
+                <duree>20</duree>
+                <statut>EN_ATTENTE</statut>
+                <commande>ctest -L unit</commande>
+                <ressources>
+                    <machines>1</machines>
+                    <coeurs>1</coeurs>
+                    <tempsMaximal>1200</tempsMaximal>
+                </ressources>
+                <planification>
+                    <type>PONCTUELLE</type>
+                    <dateDebut>2026-12-18T08:27:43</dateDebut>
+                </planification>
+            </tache>
+            <tache id="72480f16-a9ed-4215-b100-563940797696" titre="Tests d'intégration">
+                <description>Tests avec base de données</description>
+                <duree>35</duree>
+                <statut>EN_ATTENTE</statut>
+                <commande>ctest -L integration</commande>
+                <ressources>
+                    <machines>1</machines>
+                    <coeurs>1</coeurs>
+                    <tempsMaximal>1200</tempsMaximal>
+                </ressources>
+                <planification>
+                    <type>PONCTUELLE</type>
+                    <dateDebut>2026-12-18T08:27:43</dateDebut>
+                </planification>
+            </tache>
+            <tache id="08c7be8b-f802-48a7-a2e8-f9055f60fa45" titre="Tests de performance">
+                <description>Mesure des temps de réponse</description>
+                <duree>25</duree>
+                <statut>EN_ATTENTE</statut>
+                <commande>./bench --all</commande>
+                <ressources>
+                    <machines>1</machines>
+                    <coeurs>1</coeurs>
+                    <tempsMaximal>1200</tempsMaximal>
+                </ressources>
+                <planification>
+                    <type>PONCTUELLE</type>
+                    <dateDebut>2026-12-18T08:27:43</dateDebut>
+                </planification>
+            </tache>
+            <tache id="36f3a755-ecd7-449d-acd6-56340fd45316" titre="Rapport de tests">
+                <description>Agrège les résultats</description>
+                <duree>5</duree>
+                <statut>EN_ATTENTE</statut>
+                <commande>./rapport_tests.sh</commande>
+                <ressources>
+                    <machines>1</machines>
+                    <coeurs>1</coeurs>
+                    <tempsMaximal>1200</tempsMaximal>
+                </ressources>
+                <planification>
+                    <type>PONCTUELLE</type>
+                    <dateDebut>2026-12-18T08:27:43</dateDebut>
+                </planification>
+                <dependance source="93238c04-d9f2-46de-aff7-568b0f1cd319" condition="TERMINEE"/>
+                <dependance source="72480f16-a9ed-4215-b100-563940797696" condition="TERMINEE"/>
+                <dependance source="08c7be8b-f802-48a7-a2e8-f9055f60fa45" condition="TERMINEE"/>
+            </tache>
+            <dependance source="139ef070-43a1-4040-9a54-1d4cac60fe87" condition="SUCCES"/>
+        </workflow>
+        <chaine id="1c5ea67f-4cac-47e4-9373-693da9cd2f33" titre="Déploiement">
+            <description>Mise en production progressive</description>
+            <echeance>2026-12-21T08:00:00</echeance>
+            <statut>EN_ATTENTE</statut>
+            <planification>
+                <type>PONCTUELLE</type>
+                <dateDebut>2026-12-18T08:27:43</dateDebut>
+            </planification>
+            <tache id="85318d98-9667-4c76-886f-ffa5caf9aacb" titre="Déployer en préproduction">
+                <description>Serveur de préproduction</description>
+                <duree>15</duree>
+                <statut>EN_ATTENTE</statut>
+                <commande>./deploy.sh staging</commande>
+                <ressources>
+                    <machines>1</machines>
+                    <coeurs>1</coeurs>
+                    <tempsMaximal>1200</tempsMaximal>
+                </ressources>
+                <planification>
+                    <type>PONCTUELLE</type>
+                    <dateDebut>2026-12-18T08:27:43</dateDebut>
+                </planification>
+                <parametres>
+                    <parametre cle="serveur" valeur="staging"/>
+                </parametres>
+            </tache>
+            <tache id="bc9d1b0b-dc07-4e93-964a-2f27707f5930" titre="Vérification manuelle">
+                <description>Tests de fumée</description>
+                <duree>10</duree>
+                <statut>EN_ATTENTE</statut>
+                <commande>./smoke_tests.sh</commande>
+                <ressources>
+                    <machines>1</machines>
+                    <coeurs>1</coeurs>
+                    <tempsMaximal>1200</tempsMaximal>
+                </ressources>
+                <planification>
+                    <type>PONCTUELLE</type>
+                    <dateDebut>2026-12-18T08:27:43</dateDebut>
+                </planification>
+            </tache>
+            <tache id="f8649362-b860-43a1-b95e-917260227fb4" titre="Déployer en production">
+                <description>Serveur de production</description>
+                <duree>15</duree>
+                <statut>EN_ATTENTE</statut>
+                <commande>./deploy.sh prod</commande>
+                <ressources>
+                    <machines>1</machines>
+                    <coeurs>1</coeurs>
+                    <tempsMaximal>1200</tempsMaximal>
+                </ressources>
+                <planification>
+                    <type>PONCTUELLE</type>
+                    <dateDebut>2026-12-18T08:27:43</dateDebut>
+                </planification>
+                <parametres>
+                    <parametre cle="serveur" valeur="production"/>
+                </parametres>
+            </tache>
+            <dependance source="6cf20d9b-6a64-4c01-9d99-90da9fd96430" condition="SUCCES"/>
+        </chaine>
+        <tache id="237088fa-1144-4b09-90cc-fef99c930ffc" titre="Documentation">
+            <description>Indépendante du reste</description>
+            <duree>25</duree>
+            <statut>EN_ATTENTE</statut>
+            <commande>doxygen Doxyfile</commande>
+            <ressources>
+                <machines>1</machines>
+                <coeurs>1</coeurs>
+                <tempsMaximal>1200</tempsMaximal>
+            </ressources>
+            <planification>
+                <type>PONCTUELLE</type>
+                <dateDebut>2026-12-18T08:27:43</dateDebut>
+            </planification>
+        </tache>
+        <tache id="991212d4-99fd-4803-a440-404ed14cade1" titre="Alerter l'équipe">
+            <description>Lancée seulement si les tests échouent</description>
+            <duree>3</duree>
+            <statut>EN_ATTENTE</statut>
+            <commande>./notify.sh echec</commande>
+            <ressources>
+                <machines>1</machines>
+                <coeurs>1</coeurs>
+                <tempsMaximal>1200</tempsMaximal>
+            </ressources>
+            <planification>
+                <type>PONCTUELLE</type>
+                <dateDebut>2026-12-18T08:27:43</dateDebut>
+            </planification>
+            <dependance source="6cf20d9b-6a64-4c01-9d99-90da9fd96430" condition="ECHEC"/>
+        </tache>
+    </workflow>
+    <chaine id="09263ca4-5b84-4b85-bb66-e2cef11980b1" titre="Maintenance de nuit">
+        <description>Exécutée chaque nuit à 23 h</description>
+        <statut>EN_ATTENTE</statut>
+        <planification>
+            <type>RECURRENTE</type>
+            <dateDebut>2026-12-18T23:00:00</dateDebut>
+            <frequence>86400</frequence>
+            <nbExecPrevues>7</nbExecPrevues>
+        </planification>
+        <tache id="725a485f-c1f4-471a-8a55-21f3af45e658" titre="Arrêter les services">
+            <description>Coupe l'application</description>
+            <duree>5</duree>
+            <statut>EN_ATTENTE</statut>
+            <commande>systemctl stop app</commande>
+            <ressources>
+                <machines>1</machines>
+                <coeurs>1</coeurs>
+                <tempsMaximal>1200</tempsMaximal>
+            </ressources>
+            <planification>
+                <type>PONCTUELLE</type>
+                <dateDebut>2026-12-18T08:27:43</dateDebut>
+            </planification>
+        </tache>
+        <workflow id="bd01f42e-8e4d-44a5-a41d-72ee1f64bae4" titre="Sauvegardes">
+            <description>Sauvegardes en parallèle</description>
+            <statut>EN_ATTENTE</statut>
+            <planification>
+                <type>PONCTUELLE</type>
+                <dateDebut>2026-12-18T08:27:43</dateDebut>
+            </planification>
+            <tache id="cf344cc0-e616-48eb-bed2-895e85a24c0a" titre="Sauvegarder la base">
+                <description>Base PostgreSQL</description>
+                <duree>40</duree>
+                <statut>EN_ATTENTE</statut>
+                <commande>pg_dump app &gt; app.sql</commande>
+                <ressources>
+                    <machines>1</machines>
+                    <coeurs>1</coeurs>
+                    <tempsMaximal>1200</tempsMaximal>
+                </ressources>
+                <planification>
+                    <type>PONCTUELLE</type>
+                    <dateDebut>2026-12-18T08:27:43</dateDebut>
+                </planification>
+            </tache>
+            <tache id="9d1a466a-2b23-481b-9535-790d20a45a0a" titre="Sauvegarder les fichiers">
+                <description>Fichiers utilisateurs</description>
+                <duree>50</duree>
+                <statut>EN_ATTENTE</statut>
+                <commande>tar czf files.tgz /srv/files</commande>
+                <ressources>
+                    <machines>1</machines>
+                    <coeurs>1</coeurs>
+                    <tempsMaximal>1200</tempsMaximal>
+                </ressources>
+                <planification>
+                    <type>PONCTUELLE</type>
+                    <dateDebut>2026-12-18T08:27:43</dateDebut>
+                </planification>
+            </tache>
+            <tache id="f8e407de-1355-4b18-a11d-993d23bf98ec" titre="Vérifier la sauvegarde">
+                <description>Contrôle d'intégrité</description>
+                <duree>10</duree>
+                <statut>EN_ATTENTE</statut>
+                <commande>pg_restore --list app.sql</commande>
+                <ressources>
+                    <machines>1</machines>
+                    <coeurs>1</coeurs>
+                    <tempsMaximal>1200</tempsMaximal>
+                </ressources>
+                <planification>
+                    <type>PONCTUELLE</type>
+                    <dateDebut>2026-12-18T08:27:43</dateDebut>
+                </planification>
+                <dependance source="cf344cc0-e616-48eb-bed2-895e85a24c0a" condition="SUCCES"/>
+            </tache>
+        </workflow>
+        <tache id="1c66bb37-2380-422f-bbc7-5a6e16e30f0d" titre="Nettoyer /tmp">
+            <description>Supprime les fichiers temporaires</description>
+            <duree>10</duree>
+            <statut>EN_ATTENTE</statut>
+            <commande>rm -rf /tmp/build-*</commande>
+            <ressources>
+                <machines>1</machines>
+                <coeurs>1</coeurs>
+                <tempsMaximal>1200</tempsMaximal>
+            </ressources>
+            <planification>
+                <type>PONCTUELLE</type>
+                <dateDebut>2026-12-18T08:27:43</dateDebut>
+            </planification>
+        </tache>
+        <tache id="5cd1c5b0-67a9-47e0-9370-816e5d12792d" titre="Redémarrer les services">
+            <description>Relance l'application</description>
+            <duree>5</duree>
+            <statut>EN_ATTENTE</statut>
+            <commande>systemctl start app</commande>
+            <ressources>
+                <machines>1</machines>
+                <coeurs>1</coeurs>
+                <tempsMaximal>1200</tempsMaximal>
+            </ressources>
+            <planification>
+                <type>PONCTUELLE</type>
+                <dateDebut>2026-12-18T08:27:43</dateDebut>
+            </planification>
+        </tache>
+    </chaine>
+    <workflow id="e29a918a-1cb6-4885-986e-023010bf6ed1" titre="Traitement des données">
+        <description>Extraction, transformation, chargement</description>
+        <statut>EN_ATTENTE</statut>
+        <planification>
+            <type>PONCTUELLE</type>
+            <dateDebut>2026-12-18T08:27:43</dateDebut>
+        </planification>
+        <chaine id="8a52011e-d448-4153-9bfa-b0fec1f72cfe" titre="Source ventes">
+            <description>Extraction des ventes</description>
+            <statut>EN_ATTENTE</statut>
+            <planification>
+                <type>PONCTUELLE</type>
+                <dateDebut>2026-12-18T08:27:43</dateDebut>
+            </planification>
+            <tache id="7681d35b-b64f-497d-b150-db4ecdb42777" titre="Télécharger ventes.csv">
+                <description>Depuis le serveur FTP</description>
+                <duree>12</duree>
+                <statut>EN_ATTENTE</statut>
+                <commande>curl -O ventes.csv</commande>
+                <ressources>
+                    <machines>1</machines>
+                    <coeurs>1</coeurs>
+                    <tempsMaximal>1200</tempsMaximal>
+                </ressources>
+                <planification>
+                    <type>PONCTUELLE</type>
+                    <dateDebut>2026-12-18T08:27:43</dateDebut>
+                </planification>
+            </tache>
+            <tache id="5d086034-e660-4402-bd4e-946686f44885" titre="Nettoyer ventes">
+                <description>Supprime les doublons</description>
+                <duree>8</duree>
+                <statut>EN_ATTENTE</statut>
+                <commande>python nettoyer.py ventes.csv</commande>
+                <ressources>
+                    <machines>1</machines>
+                    <coeurs>1</coeurs>
+                    <tempsMaximal>1200</tempsMaximal>
+                </ressources>
+                <planification>
+                    <type>PONCTUELLE</type>
+                    <dateDebut>2026-12-18T08:27:43</dateDebut>
+                </planification>
+            </tache>
+        </chaine>
+        <chaine id="7164baf0-5986-49cc-99b6-37580a808740" titre="Source clients">
+            <description>Extraction des clients</description>
+            <statut>EN_ATTENTE</statut>
+            <planification>
+                <type>PONCTUELLE</type>
+                <dateDebut>2026-12-18T08:27:43</dateDebut>
+            </planification>
+            <tache id="19b5cbcc-c31d-48cb-b0c0-91420c273e43" titre="Exporter clients">
+                <description>Depuis le CRM</description>
+                <duree>10</duree>
+                <statut>EN_ATTENTE</statut>
+                <commande>mysqldump crm clients</commande>
+                <ressources>
+                    <machines>1</machines>
+                    <coeurs>1</coeurs>
+                    <tempsMaximal>1200</tempsMaximal>
+                </ressources>
+                <planification>
+                    <type>PONCTUELLE</type>
+                    <dateDebut>2026-12-18T08:27:43</dateDebut>
+                </planification>
+            </tache>
+            <tache id="e9ec7936-69fe-47d8-823e-acd787df19f4" titre="Anonymiser clients">
+                <description>Commande commençant par « fail » : échec simulé</description>
+                <duree>6</duree>
+                <statut>EN_ATTENTE</statut>
+                <commande>fail_anonymiser.sh</commande>
+                <ressources>
+                    <machines>1</machines>
+                    <coeurs>1</coeurs>
+                    <tempsMaximal>1200</tempsMaximal>
+                </ressources>
+                <planification>
+                    <type>PONCTUELLE</type>
+                    <dateDebut>2026-12-18T08:27:43</dateDebut>
+                </planification>
+            </tache>
+        </chaine>
+        <tache id="514773e8-2bf0-4983-a4e7-6afb6dbbdb17" titre="Fusionner">
+            <description>Attend que les deux sources soient terminées</description>
+            <duree>15</duree>
+            <statut>EN_ATTENTE</statut>
+            <commande>python fusion.py</commande>
+            <ressources>
+                <machines>1</machines>
+                <coeurs>1</coeurs>
+                <tempsMaximal>1200</tempsMaximal>
+            </ressources>
+            <planification>
+                <type>PONCTUELLE</type>
+                <dateDebut>2026-12-18T08:27:43</dateDebut>
+            </planification>
+            <dependance source="8a52011e-d448-4153-9bfa-b0fec1f72cfe" condition="TERMINEE"/>
+            <dependance source="7164baf0-5986-49cc-99b6-37580a808740" condition="TERMINEE"/>
+        </tache>
+        <tache id="9f7a6550-92f2-4219-b210-76e9e4bea1b8" titre="Charger l'entrepôt">
+            <description>Seulement si la fusion réussit</description>
+            <duree>20</duree>
+            <statut>EN_ATTENTE</statut>
+            <commande>psql -f charger.sql</commande>
+            <ressources>
+                <machines>1</machines>
+                <coeurs>1</coeurs>
+                <tempsMaximal>1200</tempsMaximal>
+            </ressources>
+            <planification>
+                <type>PONCTUELLE</type>
+                <dateDebut>2026-12-18T08:27:43</dateDebut>
+            </planification>
+            <dependance source="514773e8-2bf0-4983-a4e7-6afb6dbbdb17" condition="SUCCES"/>
+        </tache>
+        <tache id="2552758f-330d-4f00-8871-fb305579302d" titre="Rejouer en mode dégradé">
+            <description>Seulement si la fusion échoue</description>
+            <duree>10</duree>
+            <statut>EN_ATTENTE</statut>
+            <commande>python fusion.py --sans-clients</commande>
+            <ressources>
+                <machines>1</machines>
+                <coeurs>1</coeurs>
+                <tempsMaximal>1200</tempsMaximal>
+            </ressources>
+            <planification>
+                <type>PONCTUELLE</type>
+                <dateDebut>2026-12-18T08:27:43</dateDebut>
+            </planification>
+            <dependance source="514773e8-2bf0-4983-a4e7-6afb6dbbdb17" condition="ECHEC"/>
+        </tache>
+    </workflow>
+    <chaine id="02c9b4c5-b6c0-4ef7-9178-0b0f93b08e5a" titre="Mise à jour du serveur">
+        <description>Mise à jour planifiée samedi</description>
+        <echeance>2026-12-19T08:00:00</echeance>
+        <statut>EN_ATTENTE</statut>
+        <planification>
+            <type>PONCTUELLE</type>
+            <dateDebut>2026-12-19T06:00:00</dateDebut>
+        </planification>
+        <tache id="25f21946-049c-4724-b914-8f1a4e27d661" titre="Prévenir les utilisateurs">
+            <description>Message de maintenance</description>
+            <duree>3</duree>
+            <statut>EN_ATTENTE</statut>
+            <commande>./annonce.sh</commande>
+            <ressources>
+                <machines>1</machines>
+                <coeurs>1</coeurs>
+                <tempsMaximal>1200</tempsMaximal>
+            </ressources>
+            <planification>
+                <type>PONCTUELLE</type>
+                <dateDebut>2026-12-18T08:27:43</dateDebut>
+            </planification>
+        </tache>
+        <workflow id="9209cb6e-308e-490d-ba6a-a4855b6adff1" titre="Mises à jour">
+            <description>Paquets système et applicatifs</description>
+            <statut>EN_ATTENTE</statut>
+            <planification>
+                <type>PONCTUELLE</type>
+                <dateDebut>2026-12-18T08:27:43</dateDebut>
+            </planification>
+            <tache id="c0b43c3a-f543-45cc-8f0d-45527823aa0a" titre="apt upgrade">
+                <description>Paquets système</description>
+                <duree>60</duree>
+                <statut>EN_ATTENTE</statut>
+                <commande>apt-get upgrade -y</commande>
+                <ressources>
+                    <machines>1</machines>
+                    <coeurs>1</coeurs>
+                    <tempsMaximal>1200</tempsMaximal>
+                </ressources>
+                <planification>
+                    <type>PONCTUELLE</type>
+                    <dateDebut>2026-12-18T08:27:43</dateDebut>
+                </planification>
+            </tache>
+            <chaine id="2733f876-67a7-4704-8080-967b7f4e0da0" titre="Mise à jour applicative">
+                <description>Dépendances puis migration</description>
+                <statut>EN_ATTENTE</statut>
+                <planification>
+                    <type>PONCTUELLE</type>
+                    <dateDebut>2026-12-18T08:27:43</dateDebut>
+                </planification>
+                <tache id="655d0cb4-dafb-42a0-beaa-6f3c2c1fe5d3" titre="Mettre à jour les dépendances">
+                    <duree>30</duree>
+                    <statut>EN_ATTENTE</statut>
+                    <commande>npm ci</commande>
+                    <ressources>
+                        <machines>1</machines>
+                        <coeurs>1</coeurs>
+                        <tempsMaximal>1200</tempsMaximal>
+                    </ressources>
+                    <planification>
+                        <type>PONCTUELLE</type>
+                        <dateDebut>2026-12-18T08:27:43</dateDebut>
+                    </planification>
+                </tache>
+                <tache id="90933125-587b-4872-a621-49e12edf202e" titre="Migrer la base">
+                    <duree>15</duree>
+                    <statut>EN_ATTENTE</statut>
+                    <commande>./migrate.sh</commande>
+                    <ressources>
+                        <machines>1</machines>
+                        <coeurs>1</coeurs>
+                        <tempsMaximal>1200</tempsMaximal>
+                    </ressources>
+                    <planification>
+                        <type>PONCTUELLE</type>
+                        <dateDebut>2026-12-18T08:27:43</dateDebut>
+                    </planification>
+                </tache>
+            </chaine>
+            <tache id="65a772e0-2f7c-4f20-ab0c-e863b9030760" titre="Redémarrer">
+                <description>Après toutes les mises à jour</description>
+                <duree>20</duree>
+                <statut>EN_ATTENTE</statut>
+                <commande>reboot</commande>
+                <ressources>
+                    <machines>1</machines>
+                    <coeurs>1</coeurs>
+                    <tempsMaximal>1200</tempsMaximal>
+                </ressources>
+                <planification>
+                    <type>PONCTUELLE</type>
+                    <dateDebut>2026-12-18T08:27:43</dateDebut>
+                </planification>
+                <dependance source="c0b43c3a-f543-45cc-8f0d-45527823aa0a" condition="TERMINEE"/>
+                <dependance source="2733f876-67a7-4704-8080-967b7f4e0da0" condition="SUCCES"/>
+            </tache>
+        </workflow>
+        <tache id="12921a02-9934-4156-9065-793ced6a9025" titre="Contrôle post-mise à jour">
+            <duree>5</duree>
+            <statut>EN_ATTENTE</statut>
+            <commande>./healthcheck.sh</commande>
+            <ressources>
+                <machines>1</machines>
+                <coeurs>1</coeurs>
+                <tempsMaximal>1200</tempsMaximal>
+            </ressources>
+            <planification>
+                <type>PONCTUELLE</type>
+                <dateDebut>2026-12-18T08:27:43</dateDebut>
+            </planification>
+        </tache>
+    </chaine>
+    <workflow id="a2b8239b-52ac-4cc0-a64a-7eb8de4403c0" titre="Rapport mensuel">
+        <description>Rapport d'activité de décembre</description>
+        <echeance>2026-12-31T17:00:00</echeance>
+        <statut>EN_ATTENTE</statut>
+        <planification>
+            <type>PONCTUELLE</type>
+            <dateDebut>2026-12-18T08:27:43</dateDebut>
+        </planification>
+        <chaine id="e27a3670-e3f5-470c-9f29-49b26bad59a2" titre="Graphiques">
+            <statut>EN_ATTENTE</statut>
+            <planification>
+                <type>PONCTUELLE</type>
+                <dateDebut>2026-12-18T08:27:43</dateDebut>
+            </planification>
+            <tache id="d00daa06-cbdf-4641-884c-b3ea136ce7b8" titre="Extraire les chiffres">
+                <duree>10</duree>
+                <statut>EN_ATTENTE</statut>
+                <commande>python extraire.py</commande>
+                <ressources>
+                    <machines>1</machines>
+                    <coeurs>1</coeurs>
+                    <tempsMaximal>1200</tempsMaximal>
+                </ressources>
+                <planification>
+                    <type>PONCTUELLE</type>
+                    <dateDebut>2026-12-18T08:27:43</dateDebut>
+                </planification>
+            </tache>
+            <tache id="2d5c81c7-b0c0-40a9-a526-a17726c351f8" titre="Tracer les graphiques">
+                <duree>12</duree>
+                <statut>EN_ATTENTE</statut>
+                <commande>python tracer.py</commande>
+                <ressources>
+                    <machines>1</machines>
+                    <coeurs>1</coeurs>
+                    <tempsMaximal>1200</tempsMaximal>
+                </ressources>
+                <planification>
+                    <type>PONCTUELLE</type>
+                    <dateDebut>2026-12-18T08:27:43</dateDebut>
+                </planification>
+            </tache>
+        </chaine>
+        <chaine id="236c4992-a86d-418a-ba14-df5079e8bfda" titre="Texte">
+            <statut>EN_ATTENTE</statut>
+            <planification>
+                <type>PONCTUELLE</type>
+                <dateDebut>2026-12-18T08:27:43</dateDebut>
+            </planification>
+            <tache id="565b912c-0bd1-4bd3-801a-1a76d0523e4a" titre="Rédiger la synthèse">
+                <duree>20</duree>
+                <statut>EN_ATTENTE</statut>
+                <commande>pandoc synthese.md</commande>
+                <ressources>
+                    <machines>1</machines>
+                    <coeurs>1</coeurs>
+                    <tempsMaximal>1200</tempsMaximal>
+                </ressources>
+                <planification>
+                    <type>PONCTUELLE</type>
+                    <dateDebut>2026-12-18T08:27:43</dateDebut>
+                </planification>
+            </tache>
+            <tache id="c62c4408-34c2-4797-9b5e-edaeaacabc4a" titre="Relire">
+                <duree>8</duree>
+                <statut>EN_ATTENTE</statut>
+                <commande>aspell check synthese.md</commande>
+                <ressources>
+                    <machines>1</machines>
+                    <coeurs>1</coeurs>
+                    <tempsMaximal>1200</tempsMaximal>
+                </ressources>
+                <planification>
+                    <type>PONCTUELLE</type>
+                    <dateDebut>2026-12-18T08:27:43</dateDebut>
+                </planification>
+            </tache>
+        </chaine>
+        <tache id="6f084fdd-840e-4c7b-8582-dc8219c894aa" titre="Assembler le PDF">
+            <duree>10</duree>
+            <statut>EN_ATTENTE</statut>
+            <commande>pandoc rapport.md -o rapport.pdf</commande>
+            <ressources>
+                <machines>1</machines>
+                <coeurs>1</coeurs>
+                <tempsMaximal>1200</tempsMaximal>
+            </ressources>
+            <planification>
+                <type>PONCTUELLE</type>
+                <dateDebut>2026-12-18T08:27:43</dateDebut>
+            </planification>
+            <dependance source="e27a3670-e3f5-470c-9f29-49b26bad59a2" condition="SUCCES"/>
+            <dependance source="236c4992-a86d-418a-ba14-df5079e8bfda" condition="SUCCES"/>
+        </tache>
+        <tache id="e995ea22-f310-4d55-9dcc-fe30538d4f91" titre="Envoyer par mail">
+            <duree>2</duree>
+            <statut>EN_ATTENTE</statut>
+            <commande>mail -s Rapport direction</commande>
+            <ressources>
+                <machines>1</machines>
+                <coeurs>1</coeurs>
+                <tempsMaximal>1200</tempsMaximal>
+            </ressources>
+            <planification>
+                <type>PONCTUELLE</type>
+                <dateDebut>2026-12-18T08:27:43</dateDebut>
+            </planification>
+            <parametres>
+                <parametre cle="destinataire" valeur="direction"/>
+            </parametres>
+            <dependance source="6f084fdd-840e-4c7b-8582-dc8219c894aa" condition="SUCCES"/>
+        </tache>
+    </workflow>
+    <chaine id="882904b0-5460-4103-9222-d0d3e6e95d7a" titre="Arrivée d'un employé">
+        <description>Création des accès</description>
+        <echeance>2026-12-21T09:00:00</echeance>
+        <statut>EN_ATTENTE</statut>
+        <planification>
+            <type>PONCTUELLE</type>
+            <dateDebut>2026-12-18T08:27:43</dateDebut>
+        </planification>
+        <tache id="e4152d19-2384-4c64-8be2-c7b4a0d8cea5" titre="Créer le compte">
+            <duree>4</duree>
+            <statut>EN_ATTENTE</statut>
+            <commande>useradd -m nouveau</commande>
+            <ressources>
+                <machines>1</machines>
+                <coeurs>1</coeurs>
+                <tempsMaximal>1200</tempsMaximal>
+            </ressources>
+            <planification>
+                <type>PONCTUELLE</type>
+                <dateDebut>2026-12-18T08:27:43</dateDebut>
+            </planification>
+        </tache>
+        <tache id="07101d10-039f-42fc-ac32-398910b13467" titre="Attribuer les droits">
+            <duree>3</duree>
+            <statut>EN_ATTENTE</statut>
+            <commande>usermod -aG dev nouveau</commande>
+            <ressources>
+                <machines>1</machines>
+                <coeurs>1</coeurs>
+                <tempsMaximal>1200</tempsMaximal>
+            </ressources>
+            <planification>
+                <type>PONCTUELLE</type>
+                <dateDebut>2026-12-18T08:27:43</dateDebut>
+            </planification>
+        </tache>
+        <tache id="2d2b4d71-e761-4496-b44c-88f1bcb93fc3" titre="Créer la boîte mail">
+            <duree>5</duree>
+            <statut>EN_ATTENTE</statut>
+            <commande>./mail_create.sh nouveau</commande>
+            <ressources>
+                <machines>1</machines>
+                <coeurs>1</coeurs>
+                <tempsMaximal>1200</tempsMaximal>
+            </ressources>
+            <planification>
+                <type>PONCTUELLE</type>
+                <dateDebut>2026-12-18T08:27:43</dateDebut>
+            </planification>
+        </tache>
+        <tache id="573d0583-595e-4bd5-b86b-c04c6a8b31ee" titre="Envoyer le mot de passe">
+            <duree>2</duree>
+            <statut>EN_ATTENTE</statut>
+            <commande>./envoyer_mdp.sh</commande>
+            <ressources>
+                <machines>1</machines>
+                <coeurs>1</coeurs>
+                <tempsMaximal>1200</tempsMaximal>
+            </ressources>
+            <planification>
+                <type>PONCTUELLE</type>
+                <dateDebut>2026-12-18T08:27:43</dateDebut>
+            </planification>
+        </tache>
+    </chaine>
+    <tache id="1e0dd007-0aae-42c0-8e62-7ce60678b82a" titre="Rapport de projet">
+        <description>Échéance dépassée : apparaît dans le filtre « en retard »</description>
+        <echeance>2026-12-15T18:00:00</echeance>
+        <duree>35</duree>
+        <statut>EN_ATTENTE</statut>
+        <commande>pandoc rapport.md -o rapport.pdf</commande>
+        <ressources>
+            <machines>1</machines>
+            <coeurs>1</coeurs>
+            <tempsMaximal>1200</tempsMaximal>
+        </ressources>
+        <planification>
+            <type>PONCTUELLE</type>
+            <dateDebut>2026-12-18T08:27:43</dateDebut>
+        </planification>
+    </tache>
+    <tache id="557c08ae-39da-4dc4-bc95-3951d1855a82" titre="Renouveler le certificat SSL">
+        <description>Échéance dépassée</description>
+        <echeance>2026-12-10T00:00:00</echeance>
+        <duree>20</duree>
+        <statut>EN_ATTENTE</statut>
+        <commande>certbot renew</commande>
+        <ressources>
+            <machines>1</machines>
+            <coeurs>1</coeurs>
+            <tempsMaximal>1200</tempsMaximal>
+        </ressources>
+        <planification>
+            <type>PONCTUELLE</type>
+            <dateDebut>2026-12-18T08:27:43</dateDebut>
+        </planification>
+    </tache>
+    <tache id="bb40b131-0636-480d-99bf-315ea4cfc1f9" titre="Surveiller le disque">
+        <description>Récurrente toutes les 5 minutes, 12 fois</description>
+        <duree>4</duree>
+        <statut>EN_ATTENTE</statut>
+        <commande>df -h</commande>
+        <ressources>
+            <machines>1</machines>
+            <coeurs>1</coeurs>
+            <tempsMaximal>1200</tempsMaximal>
+        </ressources>
+        <planification>
+            <type>RECURRENTE</type>
+            <dateDebut>2026-12-18T08:00:00</dateDebut>
+            <frequence>300</frequence>
+            <nbExecPrevues>12</nbExecPrevues>
+        </planification>
+    </tache>
+    <tache id="d0403e44-e0de-4b2c-98e6-eb616460302e" titre="Vérifier les mises à jour">
+        <description>Récurrente toutes les heures, 24 fois</description>
+        <duree>6</duree>
+        <statut>EN_ATTENTE</statut>
+        <commande>apt list --upgradable</commande>
+        <ressources>
+            <machines>1</machines>
+            <coeurs>1</coeurs>
+            <tempsMaximal>1200</tempsMaximal>
+        </ressources>
+        <planification>
+            <type>RECURRENTE</type>
+            <dateDebut>2026-12-18T08:00:00</dateDebut>
+            <frequence>3600</frequence>
+            <nbExecPrevues>24</nbExecPrevues>
+        </planification>
+    </tache>
+    <tache id="e1892c59-a425-41bb-9133-efaeb7f4c47f" titre="Calcul trop long">
+        <description>Durée prévue 900 s mais temps maximal 120 s : échoue (code 124)</description>
+        <duree>900</duree>
+        <statut>EN_ATTENTE</statut>
+        <commande>./simulation_meteo</commande>
+        <ressources>
+            <machines>8</machines>
+            <coeurs>64</coeurs>
+            <tempsMaximal>120</tempsMaximal>
+        </ressources>
+        <planification>
+            <type>PONCTUELLE</type>
+            <dateDebut>2026-12-18T08:27:43</dateDebut>
+        </planification>
+        <parametres>
+            <parametre cle="maillage" valeur="fin"/>
+        </parametres>
+    </tache>
+    <tache id="24d5efd3-0a53-4255-93c9-fb66dbf0918e" titre="Script cassé">
+        <description>Commande « false » : échec simulé (code 1)</description>
+        <duree>5</duree>
+        <statut>EN_ATTENTE</statut>
+        <commande>false</commande>
+        <ressources>
+            <machines>1</machines>
+            <coeurs>1</coeurs>
+            <tempsMaximal>1200</tempsMaximal>
+        </ressources>
+        <planification>
+            <type>PONCTUELLE</type>
+            <dateDebut>2026-12-18T08:27:43</dateDebut>
+        </planification>
+    </tache>
+    <tache id="bc1f2ed6-4494-4bac-8440-21c07bb28e4b" titre="Envoyer la newsletter">
+        <description>Ponctuelle, prévue lundi à 10 h</description>
+        <echeance>2026-12-21T12:00:00</echeance>
+        <duree>8</duree>
+        <statut>EN_ATTENTE</statut>
+        <commande>./newsletter.sh</commande>
+        <ressources>
+            <machines>1</machines>
+            <coeurs>1</coeurs>
+            <tempsMaximal>1200</tempsMaximal>
+        </ressources>
+        <planification>
+            <type>PONCTUELLE</type>
+            <dateDebut>2026-12-21T10:00:00</dateDebut>
+        </planification>
+    </tache>
+    <tache id="4dcc525c-6b1c-4549-94d7-7e2affed81bc" titre="Entraîner le modèle">
+        <description>Gros calcul sur 4 machines</description>
+        <duree>120</duree>
+        <statut>EN_ATTENTE</statut>
+        <commande>python train.py</commande>
+        <ressources>
+            <machines>4</machines>
+            <coeurs>32</coeurs>
+            <tempsMaximal>3600</tempsMaximal>
+        </ressources>
+        <planification>
+            <type>PONCTUELLE</type>
+            <dateDebut>2026-12-18T08:27:43</dateDebut>
+        </planification>
+        <parametres>
+            <parametre cle="epochs" valeur="50"/>
+            <parametre cle="lr" valeur="0.001"/>
+        </parametres>
+    </tache>
+    <tache id="b1e042ba-d348-4694-aeb8-5c39725e58b0" titre="Compresser les journaux">
+        <description>Tâche simple</description>
+        <duree>15</duree>
+        <statut>EN_ATTENTE</statut>
+        <commande>gzip /var/log/*.log</commande>
+        <ressources>
+            <machines>1</machines>
+            <coeurs>1</coeurs>
+            <tempsMaximal>1200</tempsMaximal>
+        </ressources>
+        <planification>
+            <type>PONCTUELLE</type>
+            <dateDebut>2026-12-18T08:27:43</dateDebut>
+        </planification>
+    </tache>
+    <tache id="9b805251-fda9-488d-a08d-bc38e2f7b847" titre="Indexer la recherche">
+        <description>Reconstruit l'index</description>
+        <duree>45</duree>
+        <statut>EN_ATTENTE</statut>
+        <commande>./reindex.sh</commande>
+        <ressources>
+            <machines>1</machines>
+            <coeurs>1</coeurs>
+            <tempsMaximal>1200</tempsMaximal>
+        </ressources>
+        <planification>
+            <type>PONCTUELLE</type>
+            <dateDebut>2026-12-18T08:27:43</dateDebut>
+        </planification>
+    </tache>
+    <tache id="0ea16888-44b8-4165-ba6a-7fcc823698e3" titre="Archiver l'année 2025">
+        <description>Ponctuelle le 31/12</description>
+        <echeance>2027-01-05T00:00:00</echeance>
+        <duree>60</duree>
+        <statut>EN_ATTENTE</statut>
+        <commande>tar czf 2025.tgz archives/2025</commande>
+        <ressources>
+            <machines>1</machines>
+            <coeurs>1</coeurs>
+            <tempsMaximal>1200</tempsMaximal>
+        </ressources>
+        <planification>
+            <type>PONCTUELLE</type>
+            <dateDebut>2026-12-31T22:00:00</dateDebut>
+        </planification>
+    </tache>
+    <tache id="b61f1aff-9f09-448e-8a64-76083644ae16" titre="Tâche vide">
+        <description>Sans commande</description>
+        <duree>10</duree>
+        <statut>EN_ATTENTE</statut>
+        <ressources>
+            <machines>1</machines>
+            <coeurs>1</coeurs>
+            <tempsMaximal>1200</tempsMaximal>
+        </ressources>
+        <planification>
+            <type>PONCTUELLE</type>
+            <dateDebut>2026-12-18T08:27:43</dateDebut>
+        </planification>
+    </tache>
+</gestionnaire>

@@ -1,0 +1,277 @@
+=====================================================================
+        MANUEL D'UTILISATION - Gestionnaire de tâches (Job Scheduler)
+=====================================================================
+
+ASSOGBA Jean-Marie, BARRO Lamine - Projet LAOA 2026
+
+
+1. Compiler et lancer
+---------------------
+
+Depuis la racine du projet :
+
+    cmake -S . -B build
+    cmake --build build
+    ./build/Job_scheduler
+
+Il faut Qt 6 (Widgets) et CMake 3.19 ou plus récent.
+
+Pour avoir tout de suite des données, on ouvre le fichier
+exemples/exemple.json (ou exemples/exemple.task) avec Fichier > Ouvrir.
+Il contient des workflows, des chaînes imbriquées, des tâches en
+retard, des tâches récurrentes et des tâches qui échouent exprès.
+
+
+2. La fenêtre
+-------------
+
+La fenêtre est coupée en trois parties.
+
+A gauche, le panneau Navigation : l'arbre de tous les éléments, avec
+leur titre, leur type, leur état, leur progression et leur échéance.
+Au-dessus de l'arbre il y a le champ de recherche et le bouton Filtres.
+On peut trier en cliquant sur l'en-tête d'une colonne.
+
+Au centre, le panneau Visualisation : un dessin de l'élément
+sélectionné et de son contenu. Chaque élément est une boîte dont la
+couleur dépend de l'état (gris : en attente, bleu : en cours, vert :
+réussie, rouge : échouée...), avec une barre de progression verte.
+Dans une chaîne, les éléments sont reliés dans l'ordre. Dans un
+workflow, les dépendances sont des flèches : verte pour "réussie",
+rouge pour "échouée", bleue pour "fin". La flèche est en trait plein
+quand la condition est remplie, en pointillé sinon.
+Les trois boutons au-dessus servent à zoomer, dézoomer et revenir au
+zoom normal. On peut aussi déplacer le dessin à la souris, et cliquer
+sur une boîte pour sélectionner l'élément dans l'arbre.
+
+A droite, le panneau Propriétés : le détail de l'élément sélectionné,
+réparti en cinq onglets (Général, Planification, Ressources, Journal,
+Dépendances). C'est là qu'on modifie un élément.
+
+En bas, la barre d'état affiche le nom du projet, le nombre
+d'éléments, l'état de la simulation et le zoom. Les messages
+(enregistrement, erreurs...) s'y affichent aussi quelques secondes.
+
+Le menu Affichage permet de cacher ou de réafficher chaque panneau et
+la barre d'outils. La taille et la position de la fenêtre sont
+gardées d'une fois sur l'autre.
+
+
+3. Créer des éléments
+---------------------
+
+Il y a trois types d'éléments :
+  - la tâche : une commande à exécuter ;
+  - la chaîne : des éléments qui s'exécutent l'un après l'autre ;
+  - le workflow : des éléments qui s'exécutent en même temps, sauf si
+    une dépendance les oblige à s'attendre.
+Une chaîne ou un workflow peut contenir d'autres chaînes ou workflows.
+
+Pour créer un élément, on passe par le menu Ajouter ou par les boutons
+de la barre d'outils : Nouvelle tâche (Ctrl+T), Nouvelle chaîne,
+Nouveau workflow.
+
+L'endroit où l'élément est créé dépend de la sélection :
+  - si une chaîne ou un workflow est sélectionné, le nouvel élément
+    est ajouté dedans ;
+  - si une tâche est sélectionnée, il est ajouté à côté d'elle, dans
+    le même conteneur ;
+  - si rien n'est sélectionné, il est ajouté à la racine.
+
+Pour revenir à la racine après avoir travaillé dans une chaîne, il
+suffit de cliquer dans une zone vide de l'arbre (ou du dessin) : la
+sélection est enlevée, et le prochain élément ira à la racine.
+
+Chaque nouvel élément reçoit un titre numéroté ("Nouvelle tâche 1",
+"Nouvelle tâche 2"...), parce que deux éléments ne peuvent pas avoir
+le même titre.
+
+
+4. Modifier un élément
+----------------------
+
+Directement dans l'arbre : un double-clic (ou F2, ou Édition >
+Renommer) sur le titre permet de le changer. L'échéance se modifie
+de la même façon, au format jj/mm/aaaa hh:mm.
+
+Dans le panneau Propriétés :
+
+Onglet Général
+  Titre, description, état, échéance. Pour une tâche, on a en plus la
+  commande, la durée prévue et le code de retour (en lecture seule, il
+  est rempli par la simulation). L'identifiant et le type ne se
+  modifient pas.
+
+Onglet Planification
+  Type ponctuelle (une seule exécution) ou récurrente (plusieurs
+  exécutions), date de début, et fréquence pour une récurrente (la
+  fréquence est grisée en ponctuelle). La prochaine exécution est
+  calculée toute seule.
+
+Onglet Ressources (tâches seulement)
+  Nombre de machines, nombre de cœurs et temps maximal. Si la durée
+  prévue d'une tâche dépasse son temps maximal, elle échouera pendant
+  la simulation.
+
+Onglet Journal (tâches seulement)
+  L'historique de la tâche, avec l'heure de chaque événement. Le
+  bouton Effacer vide le journal.
+
+Onglet Dépendances (workflows seulement)
+  Voir la partie 6.
+
+Les modifications sont contrôlées : un titre vide ou déjà pris est
+refusé avec un message, et les valeurs impossibles (durée nulle,
+0 machine...) ne sont pas acceptées. L'ancienne valeur est gardée.
+
+Pendant une simulation, on ne peut plus rien modifier. Seul le journal
+reste consultable, et il se met à jour en direct.
+
+
+5. Supprimer un élément
+-----------------------
+
+On sélectionne l'élément, puis touche Suppr (ou Édition > Supprimer).
+Une confirmation est demandée. Attention, supprimer une chaîne ou un
+workflow supprime aussi tout ce qu'il contient, ainsi que les
+dépendances qui le concernent.
+
+
+6. Les dépendances (workflows)
+------------------------------
+
+Une dépendance veut dire : "cet élément attend celui-là". Elle relie
+deux éléments qui sont directement dans le même workflow.
+
+Pour en ajouter une :
+  1. sélectionner le workflow ;
+  2. ouvrir l'onglet Dépendances ;
+  3. choisir la source (l'élément qu'on attend), la condition, puis la
+     destination (l'élément qui attend) ;
+  4. cliquer sur Ajouter Dépendance.
+
+Les trois conditions :
+  - Réussie : la destination démarre seulement si la source a réussi ;
+  - Échouée : la destination démarre seulement si la source a échoué
+    (pratique pour une tâche d'alerte, par exemple) ;
+  - Terminée (fin) : la destination démarre quand la source est finie,
+    qu'elle ait réussi ou échoué.
+
+Une dépendance qui ne veut rien dire est refusée avec un message : un
+élément qui s'attend lui-même, la même dépendance en double, ou une
+boucle (A attend B et B attend A, même par plusieurs étapes).
+
+Pour en supprimer une, on la sélectionne dans le tableau et on clique
+sur Supprimer Dépendance.
+
+
+7. Lancer la simulation
+-----------------------
+
+Les commandes ne sont pas vraiment exécutées : tout est simulé.
+
+Menu Exécution (ou barre d'outils) :
+  - Démarrer (F5) : lance l'horloge de la simulation ;
+  - Suspendre (F6) : met en pause ;
+  - Reprendre (F7) : repart de là où on s'était arrêté ;
+  - Arrêter (F8) : stoppe tout et remet tous les éléments en attente ;
+  - Accélérer / Ralentir : change la vitesse, de x1 à x64.
+
+Attention, Démarrer simule tout le projet, pas seulement l'élément
+sélectionné. Un élément ne démarre que quand sa date de début est
+atteinte (voir l'onglet Planification).
+
+Ce qui se passe :
+  - une tâche passe en cours, avance selon sa durée prévue, puis
+    devient réussie ou échouée ;
+  - dans une chaîne, l'élément suivant ne démarre que si le précédent
+    a réussi. Si un élément échoue, la suite n'est pas lancée ;
+  - dans un workflow, tout ce qui ne dépend de rien part en même
+    temps, le reste attend ses dépendances ;
+  - un élément qui ne pourra jamais démarrer (par exemple une tâche
+    qui attend un échec alors que la source a réussi) passe à
+    "ignorée", pour que son conteneur puisse se terminer ;
+  - une chaîne ou un workflow est échoué si un de ses enfants a
+    échoué, réussi sinon ;
+  - une tâche récurrente est relancée à chaque nouvelle date, jusqu'à
+    son nombre d'exécutions prévu.
+
+Pour tester les échecs, on peut utiliser ces commandes :
+  - "false" ou une commande qui commence par "fail" : la tâche échoue
+    avec le code de retour 1 ;
+  - une durée prévue plus grande que le temps maximal : la tâche
+    échoue avec le code 124.
+Sinon la tâche réussit avec le code 0.
+
+L'arbre, les barres de progression et le dessin se mettent à jour à
+chaque seconde. La progression d'une chaîne ou d'un workflow est la
+moyenne de celle de ses enfants.
+
+La simulation refuse de démarrer si le projet contient une boucle de
+dépendances.
+
+
+8. Rechercher et filtrer
+------------------------
+
+Le champ de recherche au-dessus de l'arbre filtre par titre au fur et
+à mesure qu'on tape.
+
+Le bouton Filtres ouvre un menu où l'on peut cocher :
+  - un ou plusieurs types (Tâche, Chaîne, Workflow) ;
+  - un ou plusieurs états ;
+  - "En retard uniquement" : les éléments dont l'échéance est passée
+    alors qu'ils sont encore en attente ou en cours.
+Les critères se combinent entre eux et avec la recherche.
+"Réinitialiser les filtres" remet tout à zéro.
+
+Si un élément correspond au filtre, la chaîne ou le workflow qui le
+contient reste affiché, pour qu'on sache où il se trouve.
+
+
+9. Enregistrer et ouvrir
+------------------------
+
+Deux formats sont possibles :
+  - notre format, en XML, avec l'extension .task ;
+  - le JSON, avec l'extension .json.
+
+Fichier > Enregistrer (Ctrl+S) : la première fois, on choisit le nom
+et le format. Ensuite, on enregistre dans le même fichier.
+Fichier > Exporter JSON / Exporter XML : enregistre une copie dans
+l'autre format.
+Fichier > Ouvrir (Ctrl+O) : ouvre un fichier .task ou .json.
+
+Tout est sauvegardé : l'arbre, les dépendances, les planifications,
+les ressources, les paramètres, les états et les journaux.
+
+Si le fichier est abîmé ou contient une boucle de dépendances, il est
+refusé et le projet ouvert n'est pas touché.
+
+Quand il y a des modifications pas encore enregistrées, une étoile
+apparaît dans le titre de la fenêtre. Ouvrir un autre fichier ou
+quitter (Ctrl+Q) demande alors confirmation.
+
+
+10. Aide
+--------
+
+Aide > Documentation (F1) ouvre la documentation Doxygen du code.
+Aide > À propos affiche les informations sur l'application et ses
+auteurs.
+
+
+11. Raccourcis clavier
+----------------------
+
+    Ctrl+O    Ouvrir
+    Ctrl+S    Enregistrer
+    Ctrl+Q    Quitter
+    Ctrl+T    Nouvelle tâche
+    F2        Renommer
+    Suppr     Supprimer
+    F5        Démarrer la simulation
+    F6        Suspendre
+    F7        Reprendre
+    F8        Arrêter
+    F1        Documentation
