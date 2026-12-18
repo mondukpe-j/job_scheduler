@@ -1343,6 +1343,8 @@ void MainWindow::initialiserConnexions()
     connect(ui->spinBoxNombreMachines, &QSpinBox::valueChanged, this, &MainWindow::onRessourcesModifiees);
     connect(ui->spinBoxNombreCoeurs, &QSpinBox::valueChanged, this, &MainWindow::onRessourcesModifiees);
     connect(ui->timeEditTempsMaximal, &QTimeEdit::timeChanged, this, &MainWindow::onRessourcesModifiees);
+    connect(ui->spinBoxSimNombreMachines, &QSpinBox::valueChanged, this, &MainWindow::onRessourcesSimulationModifiees);
+    connect(ui->spinBoxSimCoeursParMachine, &QSpinBox::valueChanged, this, &MainWindow::onRessourcesSimulationModifiees);
 
     // Panneau Propriétés — Onglet 4 : Journal
     connect(ui->btnEffacerJournal, &QPushButton::clicked, this, &MainWindow::onEffacerJournal);
@@ -1398,15 +1400,7 @@ void MainWindow::chargerPreferences()
     settings.endGroup();
 
     // Visibilité des panneaux (les actions sont déjà connectées à setVisible dans mainwindow.ui)
-    /*settings.beginGroup(QStringLiteral("Affichage"));
-    ui->actionAfficherNavigation->setChecked(
-        settings.value(QStringLiteral("navigation"), true).toBool());
-    ui->actionAfficherVisualisation->setChecked(
-        settings.value(QStringLiteral("visualisation"), true).toBool());
-    ui->actionAfficherProprietes->setChecked(
-        settings.value(QStringLiteral("proprietes"), true).toBool());
-    ui->actionAfficherBarreOutils->setChecked(
-        settings.value(QStringLiteral("barreOutils"), true).toBool()); */
+    settings.beginGroup(QStringLiteral("Affichage"));
 
     const int onglet = settings.value(QStringLiteral("ongletProprietes"), 0).toInt();
     if (onglet >= 0 && onglet < ui->tabWidgetProprietes->count()) {
