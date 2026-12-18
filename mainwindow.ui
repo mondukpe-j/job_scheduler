@@ -832,8 +832,6 @@
     <property name="title">
      <string>&amp;Édition</string>
     </property>
-    <addaction name="actionAnnuler"/>
-    <addaction name="actionRetablir"/>
     <addaction name="separator"/>
     <addaction name="actionRenommer"/>
     <addaction name="actionSupprimer"/>
@@ -949,22 +947,6 @@
    </property>
    <property name="shortcut">
     <string>Ctrl+Q</string>
-   </property>
-  </action>
-  <action name="actionAnnuler">
-   <property name="text">
-    <string>&amp;Annuler</string>
-   </property>
-   <property name="shortcut">
-    <string>Ctrl+Z</string>
-   </property>
-  </action>
-  <action name="actionRetablir">
-   <property name="text">
-    <string>&amp;Rétablir</string>
-   </property>
-   <property name="shortcut">
-    <string>Ctrl+Y</string>
    </property>
   </action>
   <action name="actionSupprimer">

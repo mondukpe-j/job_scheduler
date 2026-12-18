@@ -43,7 +43,6 @@
 #include <QSignalBlocker>
 #include <QTableWidgetItem>
 #include <QTime>
-#include <QUndoStack>
 #include <QSettings>
 #include <QDesktopServices>
 #include <algorithm>
@@ -243,7 +242,6 @@ MainWindow::MainWindow(QWidget *parent)
     , ui(new Ui::MainWindow)
     , m_modele(new ModeleElements(this))
     , m_simulateur(new Simulateur(m_modele, this))
-    , m_pileAnnulation(new QUndoStack(this))
 {
     ui->setupUi(this);
 
@@ -285,8 +283,6 @@ void MainWindow::onActionNouveauTriggered()
     m_elementSelectionne = nullptr;
     if (m_modele)
         m_modele->vider();
-    if (m_pileAnnulation)
-        m_pileAnnulation->clear();
 
     // Réinitialisé après vider() car ModeleElements::vider() peut émettre modeleModifie()
     m_cheminFichierCourant.clear();
@@ -326,9 +322,6 @@ void MainWindow::onActionOuvrirTriggered()
                "Vérifiez que le fichier est valide et conforme au format attendu.").arg(chemin));
         return;
     }
-
-    if (m_pileAnnulation)
-        m_pileAnnulation->clear();
 
     // Réinitialisé après charger() car les ajouts dans le modèle émettent modeleModifie()
     m_elementSelectionne = nullptr;
@@ -455,30 +448,6 @@ void MainWindow::onActionQuitterTriggered()
 
     sauvegarderPreferences();
     close();
-}
-
-
-void MainWindow::onActionAnnulerTriggered()
-{
-    if (m_pileAnnulation && m_pileAnnulation->canUndo())
-    {
-        m_pileAnnulation->undo();
-        afficherProprietes(m_elementSelectionne);
-        rafraichirVisualisation();
-        mettreAJourActions();
-    }
-}
-
-
-void MainWindow::onActionRetablirTriggered()
-{
-    if (m_pileAnnulation && m_pileAnnulation->canRedo())
-    {
-        m_pileAnnulation->redo();
-        afficherProprietes(m_elementSelectionne);
-        rafraichirVisualisation();
-        mettreAJourActions();
-    }
 }
 
 
@@ -1332,16 +1301,11 @@ void MainWindow::initialiserConnexions()
     connect(ui->actionNouvelleTache, &QAction::triggered, this, &MainWindow::onActionNouvelleTacheTriggered);
     connect(ui->actionRenommer, &QAction::triggered, this, &MainWindow::onActionRenommerTriggered);
     connect(ui->actionSupprimer, &QAction::triggered, this, &MainWindow::onActionSupprimerTriggered);
-    connect(ui->actionRetablir, &QAction::triggered, this, &MainWindow::onActionRetablirTriggered);
-    connect(ui->actionAnnuler, &QAction::triggered, this, &MainWindow::onActionAnnulerTriggered);
     connect(ui->actionQuitter, &QAction::triggered, this, &MainWindow::onActionQuitterTriggered);
     connect(ui->actionExporterJSON, &QAction::triggered, this, &MainWindow::onActionExporterJSONTriggered);
     connect(ui->actionEnregistrer, &QAction::triggered, this, &MainWindow::onActionEnregistrerTriggered);
     connect(ui->actionOuvrir, &QAction::triggered, this, &MainWindow::onActionOuvrirTriggered);
     connect(ui->actionNouveau, &QAction::triggered, this, &MainWindow::onActionNouveauTriggered);
-
-    connect(m_pileAnnulation, &QUndoStack::canUndoChanged, ui->actionAnnuler, &QAction::setEnabled);
-    connect(m_pileAnnulation, &QUndoStack::canRedoChanged, ui->actionRetablir, &QAction::setEnabled);
 
     // Panneau Navigation (recherche et sélection)
     connect(ui->lineEditRecherche, &QLineEdit::textChanged, this, &MainWindow::onRechercheModifiee);
@@ -1774,8 +1738,6 @@ void MainWindow::mettreAJourActions()
     ui->actionExporterJSON->setEnabled(aElements);
 
     // Édition (verrouillée pendant que la simulation tourne)
-    ui->actionAnnuler->setEnabled(!simActive && m_pileAnnulation && m_pileAnnulation->canUndo());
-    ui->actionRetablir->setEnabled(!simActive && m_pileAnnulation && m_pileAnnulation->canRedo());
     ui->actionRenommer->setEnabled(!simActive && aSelection);
     ui->actionSupprimer->setEnabled(!simActive && aSelection);
 

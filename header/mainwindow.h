@@ -73,12 +73,6 @@ private slots:
     /** @brief Confirme l'abandon des modifications, arrête la simulation, sauve les préférences et ferme la fenêtre. */
     void onActionQuitterTriggered();
 
-    /** @brief Annule la dernière commande de la pile m_pileAnnulation et rafraîchit l'interface. */
-    void onActionAnnulerTriggered();
-
-    /** @brief Rétablit la commande précédemment annulée dans m_pileAnnulation et rafraîchit l'interface. */
-    void onActionRetablirTriggered();
-
     /** @brief Supprime l'élément sélectionné (et ses sous-éléments) après confirmation de l'utilisateur. */
     void onActionSupprimerTriggered();
 
@@ -229,7 +223,6 @@ private:
     FiltreTachesProxyModel* m_proxyFiltre = nullptr;  /**< Proxy de filtrage et de tri attaché au QTreeView. */
     QGraphicsScene* m_sceneVisualisation = nullptr;   /**< Scène graphique affichant l'arborescence et les dépendances. */
     Simulateur* m_simulateur = nullptr;               /**< Moteur de simulation temporelle lié à m_modele. */
-    QUndoStack* m_pileAnnulation = nullptr;           /**< Pile d'annulation/rétablissement des commandes d'édition. */
 
     AbstractTache* m_elementSelectionne = nullptr; /**< Pointeur non-propriétaire vers l'élément actuellement sélectionné. */
     QString m_cheminFichierCourant;                /**< Chemin du fichier projet ouvert ou enregistré (vide si nouveau). */
