@@ -1329,6 +1329,7 @@ void MainWindow::initialiserConnexions()
     connect(ui->actionExporterJSON, &QAction::triggered, this, &MainWindow::onActionExporterJSONTriggered);
     connect(ui->actionEnregistrer, &QAction::triggered, this, &MainWindow::onActionEnregistrerTriggered);
     connect(ui->actionOuvrir, &QAction::triggered, this, &MainWindow::onActionOuvrirTriggered);
+    connect(ui->actionNouveau, &QAction::triggered, this, &MainWindow::onActionNouveauTriggered);
 
     connect(m_pileAnnulation, &QUndoStack::canUndoChanged, ui->actionAnnuler, &QAction::setEnabled);
     connect(m_pileAnnulation, &QUndoStack::canRedoChanged, ui->actionRetablir, &QAction::setEnabled);
