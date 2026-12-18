@@ -147,6 +147,7 @@ Simulateur::Simulateur(ModeleElements* modele, QObject* parent)
     , m_actif(false)
     , m_modele(modele)
     , m_timer(new QTimer(this))
+    , m_coeursLibresParMachine(1, 1)
 {
     m_timer->setInterval(1000);
     connect(m_timer, &QTimer::timeout, this, &Simulateur::surTickTimer);
@@ -184,6 +185,8 @@ void Simulateur::demarrer()
     // Premier démarrage (ou redémarrage après arrêt) : aligne l'horloge sur l'instant courant
     if (!m_tempsSimule.isValid())
     {
+        reinitialiserRessources();
+        m_erreurRessourcesEnAttente.clear();
         m_tempsSimule = QDateTime::currentDateTime();
         emit tempsSimuleModifie(m_tempsSimule);
     }
@@ -211,19 +214,17 @@ void Simulateur::arreter()
     if (m_timer->isActive())
         m_timer->stop();
 
-    const bool etaitActif = m_actif;
     m_actif = false;
     m_tempsSimule = QDateTime();
+    m_erreurRessourcesEnAttente.clear();
+    reinitialiserRessources();
 
     if (m_modele)
         for (const auto& racine : m_modele->racines())
             reinitialiserRecursif(racine.get(), this);
 
     emit tempsSimuleModifie(m_tempsSimule);
-    if (etaitActif)
-        emit etatSimulateurModifie(false);
-    else
-        emit etatSimulateurModifie(false);
+    emit etatSimulateurModifie(false);
 }
 
 void Simulateur::setVitesse(double vitesse)
@@ -252,10 +253,23 @@ void Simulateur::avancerTemps(Duration duree)
 
     if (deltaSecs > 0)
         m_tempsSimule = m_tempsSimule.addSecs(deltaSecs);
-        emit tempsSimuleModifie(m_tempsSimule);
+    emit tempsSimuleModifie(m_tempsSimule);
 
+    m_erreurRessourcesEnAttente.clear();
     for (const auto& racine : m_modele->racines())
+    {
         avancerElementRecursif(racine.get(), duree);
+        if (!m_erreurRessourcesEnAttente.isEmpty())
+            break;
+    }
+
+    // Arrêt propre après la fin du parcours récursif pour éviter toute réentrance avec QMessageBox
+    if (!m_erreurRessourcesEnAttente.isEmpty())
+    {
+        const QString message = m_erreurRessourcesEnAttente;
+        arreter();
+        emit ressourcesInsuffisantes(message);
+    }
 }
 
 void Simulateur::simulerExecution(AbstractTache* element)
@@ -370,7 +384,7 @@ void Simulateur::surTickTimer()
 
 void Simulateur::avancerElementRecursif(AbstractTache* element, Duration delta)
 {
-    if (!element)
+    if (!element || !m_erreurRessourcesEnAttente.isEmpty())
         return;
 
     const Etat etatInitial = element->getEtat();
@@ -393,14 +407,44 @@ void Simulateur::avancerElementRecursif(AbstractTache* element, Duration delta)
     {
         Planification& planif = tache->planification();
 
-        // Relance d'une tâche récurrente déjà réussie lorsqu'une nouvelle occurrence est due
-        if (etatInitial == Etat::REUSSIE && planif.gettype() == TypePlanification::RECURRENTE && !planif.estTerminee() && planif.estDue(m_tempsSimule) && parentAutorise())
-        {
+        auto tenterDemarrage = [&](const QString& messageDemarrage) {
+            QString msgErreur;
+            if (!verifierCapaciteCluster(tache, msgErreur))
+            {
+                journaliser(tache, msgErreur);
+                m_erreurRessourcesEnAttente = msgErreur;
+                return;
+            }
+
+            if (!allouerRessources(tache))
+            {
+                // Par défaut : la tâche reste EN_ATTENTE jusqu'à libération de ressources par d'autres tâches.
+                // m_erreurRessourcesEnAttente = tr("Ressources libres insuffisantes pour lancer « %1 » en parallèle "
+                //                                  "(%2 cœur(s) libre(s) sur %3).")
+                //                                   .arg(tache->titre()).arg(coeursLibresTotaux()).arg(coeursTotaux());
+                // journaliser(tache, m_erreurRessourcesEnAttente);
+                return;
+            }
+
             tache->reinitialiserExecution();
             tache->setCodeRetour(-1);
             tache->setEtat(Etat::EN_COURS);
-            journaliser(tache, tr("Nouvelle exécution récurrente (#%1) de « %2 ».").arg(planif.getNbExecutions() + 1).arg(tache->titre()));
+            journaliser(tache, messageDemarrage);
             emit elementMisAJour(tache);
+        };
+
+        // Relance d'une tâche récurrente déjà réussie lorsqu'une nouvelle occurrence est due
+        if (etatInitial == Etat::REUSSIE &&
+            planif.gettype() == TypePlanification::RECURRENTE &&
+            !planif.estTerminee() &&
+            planif.estDue(m_tempsSimule) &&
+            parentAutorise())
+        {
+            tenterDemarrage(tr("Nouvelle exécution récurrente (#%1) de « %2 » (%3 machine(s), %4 cœur(s)).")
+                                .arg(planif.getNbExecutions() + 1)
+                                .arg(tache->titre())
+                                .arg(tache->ressources().getNombreMachines())
+                                .arg(tache->ressources().getNombreCoeurs()));
             return;
         }
 
@@ -408,10 +452,10 @@ void Simulateur::avancerElementRecursif(AbstractTache* element, Duration delta)
         {
             if (!planif.estTerminee() && planif.estDue(m_tempsSimule) && tache->peutDemarrer() && parentAutorise())
             {
-                tache->setEtat(Etat::EN_COURS);
-                tache->setCodeRetour(-1);
-                journaliser(tache, tr("Démarrage de la tâche « %1 ».").arg(tache->titre()));
-                emit elementMisAJour(tache);
+                tenterDemarrage(tr("Démarrage de la tâche « %1 » (%2 machine(s), %3 cœur(s)).")
+                                    .arg(tache->titre())
+                                    .arg(tache->ressources().getNombreMachines())
+                                    .arg(tache->ressources().getNombreCoeurs()));
             }
             return;
         }
@@ -426,6 +470,7 @@ void Simulateur::avancerElementRecursif(AbstractTache* element, Duration delta)
 
             if (secsMax > 0 && secsEcoulees > secsMax && secsEcoulees < secsPrevues)
             {
+                libererRessources(tache);
                 tache->setCodeRetour(124);
                 tache->setEtat(Etat::ECHOUEE);
                 planif.saveExecution();
@@ -433,8 +478,10 @@ void Simulateur::avancerElementRecursif(AbstractTache* element, Duration delta)
             }
             else if (secsEcoulees >= secsPrevues || tache->getProgression() >= 100.0)
             {
+                libererRessources(tache);
                 const QString cmd = tache->commande().trimmed();
-                const bool echecSimule = cmd.startsWith(QStringLiteral("fail"), Qt::CaseInsensitive) || cmd.compare(QStringLiteral("false"), Qt::CaseInsensitive) == 0;
+                const bool echecSimule = cmd.startsWith(QStringLiteral("fail"), Qt::CaseInsensitive) ||
+                                         cmd.compare(QStringLiteral("false"), Qt::CaseInsensitive) == 0;
 
                 if (echecSimule)
                 {
@@ -482,7 +529,11 @@ void Simulateur::avancerElementRecursif(AbstractTache* element, Duration delta)
         if (composite->getEtat() == Etat::EN_COURS)
         {
             for (const auto& enfant : composite->enfants())
+            {
                 avancerElementRecursif(enfant.get(), delta);
+                if (!m_erreurRessourcesEnAttente.isEmpty())
+                    return;
+            }
 
             // Détection d'un conteneur bloqué : plus aucun enfant ne peut changer d'état
             // (ex. condition ECHEC alors que la source a réussi, ou chaîne arrêtée par un échec)
@@ -547,4 +598,153 @@ void Simulateur::avancerElementRecursif(AbstractTache* element, Duration delta)
             emit elementMisAJour(composite);
         }
     }
+}
+
+void Simulateur::configurerRessources(int nombreMachines, int coeursParMachine)
+{
+    m_nbMachinesTotal = std::max(1, nombreMachines);
+    m_coeursParMachine = std::max(1, coeursParMachine);
+    reinitialiserRessources();
+}
+
+int Simulateur::nombreMachines() const
+{
+    return m_nbMachinesTotal;
+}
+
+int Simulateur::coeursParMachine() const
+{
+    return m_coeursParMachine;
+}
+
+int Simulateur::coeursTotaux() const
+{
+    return m_nbMachinesTotal * m_coeursParMachine;
+}
+
+int Simulateur::coeursLibresTotaux() const
+{
+    return std::accumulate(m_coeursLibresParMachine.begin(), m_coeursLibresParMachine.end(), 0);
+}
+
+void Simulateur::reinitialiserRessources()
+{
+    m_allocations.clear();
+    m_coeursLibresParMachine.assign(static_cast<std::size_t>(m_nbMachinesTotal), m_coeursParMachine);
+}
+
+bool Simulateur::verifierCapaciteCluster(const Tache* tache, QString& messageErreur) const
+{
+    if (!tache)
+        return true;
+
+    const int reqMachines = tache->ressources().getNombreMachines();
+    const int reqCoeurs = tache->ressources().getNombreCoeurs();
+
+    if (reqMachines > m_nbMachinesTotal)
+    {
+        messageErreur = tr("Ressources insuffisantes pour la tâche « %1 » : "
+                           "%2 machine(s) demandée(s), mais le cluster n'en possède que %3.")
+                            .arg(tache->titre())
+                            .arg(reqMachines)
+                            .arg(m_nbMachinesTotal);
+        return false;
+    }
+
+    const qint64 maxCoeursPourTache = static_cast<qint64>(reqMachines) * m_coeursParMachine;
+    if (reqCoeurs > maxCoeursPourTache)
+    {
+        messageErreur = tr("Ressources insuffisantes pour la tâche « %1 » : "
+                           "%2 cœur(s) demandé(s) sur %3 machine(s), mais la capacité maximale "
+                           "est de %4 cœur(s) (%5 cœur(s) par machine).")
+                            .arg(tache->titre())
+                            .arg(reqCoeurs)
+                            .arg(reqMachines)
+                            .arg(maxCoeursPourTache)
+                            .arg(m_coeursParMachine);
+        return false;
+    }
+
+    return true;
+}
+
+bool Simulateur::allouerRessources(const Tache* tache)
+{
+    if (!tache)
+        return false;
+
+    if (m_allocations.contains(tache))
+        return true;
+
+    const int reqMachines = tache->ressources().getNombreMachines();
+    const int reqCoeurs = tache->ressources().getNombreCoeurs();
+
+    // 1. Collecte des machines disposant d'au moins 1 cœur libre
+    std::vector<int> candidates;
+    candidates.reserve(m_coeursLibresParMachine.size());
+    for (int i = 0; i < static_cast<int>(m_coeursLibresParMachine.size()); ++i)
+    {
+        if (m_coeursLibresParMachine[static_cast<std::size_t>(i)] > 0)
+            candidates.push_back(i);
+    }
+
+    if (static_cast<int>(candidates.size()) < reqMachines)
+        return false;
+
+    // 2. Tri par nombre de cœurs libres décroissant pour limiter la fragmentation
+    std::sort(candidates.begin(), candidates.end(), [this](int a, int b) {
+        return m_coeursLibresParMachine[static_cast<std::size_t>(a)] > m_coeursLibresParMachine[static_cast<std::size_t>(b)];
+    });
+
+    // 3. Vérifie que les reqMachines meilleures machines suffisent à fournir reqCoeurs
+    qint64 sommeLibres = 0;
+    for (int i = 0; i < reqMachines; ++i)
+        sommeLibres += m_coeursLibresParMachine[static_cast<std::size_t>(candidates[static_cast<std::size_t>(i)])];
+
+    if (sommeLibres < reqCoeurs)
+        return false;
+
+    // 4. Répartition des cœurs sur les reqMachines choisies
+    QVector<QPair<int, int>> allocation;
+    allocation.reserve(reqMachines);
+
+    int reste = reqCoeurs;
+    for (int i = 0; i < reqMachines; ++i)
+    {
+        const int idxMachine = candidates[static_cast<std::size_t>(i)];
+        const int pris = (reste > 0) ? 1 : 0; // Garantit au moins 1 cœur par machine tant que reste > 0
+        allocation.append({idxMachine, pris});
+        reste -= pris;
+    }
+
+    for (int i = 0; i < reqMachines && reste > 0; ++i)
+    {
+        const int idxMachine = allocation[i].first;
+        const int capaciteRestante = m_coeursLibresParMachine[static_cast<std::size_t>(idxMachine)] - allocation[i].second;
+        const int ajout = std::min(reste, capaciteRestante);
+        allocation[i].second += ajout;
+        reste -= ajout;
+    }
+
+    // 5. Validation effective de la réservation
+    for (const auto& [idxMachine, coeursPris] : allocation)
+        m_coeursLibresParMachine[static_cast<std::size_t>(idxMachine)] -= coeursPris;
+
+    m_allocations.insert(tache, allocation);
+    return true;
+}
+
+void Simulateur::libererRessources(const Tache* tache)
+{
+    auto it = m_allocations.find(tache);
+    if (it == m_allocations.end())
+        return;
+
+    for (const auto& [idxMachine, coeursPris] : it.value())
+    {
+        if (idxMachine >= 0 && idxMachine < static_cast<int>(m_coeursLibresParMachine.size()))
+            m_coeursLibresParMachine[static_cast<std::size_t>(idxMachine)] += coeursPris;
+    }
+
+    m_allocations.erase(it);
 }
