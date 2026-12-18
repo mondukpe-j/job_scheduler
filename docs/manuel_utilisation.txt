@@ -20,6 +20,16 @@ Autres commandes utiles :
     cmake --build build --target archive   archive des sources (build/job_scheduler.tar.gz)
     cmake --build build --target listing   tout le code dans build/listing.txt
 
+On peut aussi passer par qmake avec le fichier job_scheduler.pro, dans
+un dossier à part :
+
+    mkdir build-qmake && cd build-qmake
+    qmake6 ../job_scheduler.pro
+    make
+    ./Job_scheduler
+
+et make archive, make doc, make listing pour les mêmes choses.
+
 Pour avoir tout de suite des données, ouvrir exemples/exemple.json (ou
 exemples/exemple.task) avec Fichier > Ouvrir. Il y a des workflows, des
 chaînes les unes dans les autres, des tâches en retard, des tâches
