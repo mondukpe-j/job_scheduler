@@ -1,292 +1,150 @@
-=====================================================================
-        CAHIER DES CHARGES - Gestionnaire de tâches (Job Scheduler)
-=====================================================================
+CAHIER DES CHARGES
+Gestionnaire de tâches (Job Scheduler)
 
 Projet LAOA 2026 - ENSIIE
-Binôme : ASSOGBA Jean-Marie, BARRO Mouhamed Lamine
-Technologie : C++17, Qt 6 (Widgets), CMake
+ASSOGBA Jean-Marie, BARRO Mouhamed Lamine
+C++17, Qt 6 (Widgets), CMake
 
 
----------------------------------------------------------------------
-1. OBJECTIF
----------------------------------------------------------------------
+1. Le sujet
+-----------
 
-L'application est un gestionnaire de tâches simulé : l'utilisateur
-construit des tâches, les regroupe en chaînes (exécution l'une après
-l'autre) ou en workflows (exécution en parallèle avec des dépendances),
-les planifie, puis observe leur exécution simulée : états, progression,
-codes de retour et journal.
+On a fait un gestionnaire de tâches simulé. L'utilisateur crée des
+tâches, les range dans des chaînes ou des workflows, les planifie, puis
+lance une simulation pour voir comment elles s'exécutent : états,
+progression, codes de retour, journal.
 
-Aucune commande n'est réellement exécutée sur la machine : la durée,
-le résultat et le journal de chaque tâche sont simulés.
+Rien n'est vraiment exécuté sur la machine. La durée, le résultat et le
+journal de chaque tâche sont simulés.
 
 
----------------------------------------------------------------------
-2. MODÈLE DE DONNÉES
----------------------------------------------------------------------
+2. Ce qu'on manipule
+--------------------
 
-2.1 Les éléments (patron Composite)
+Il y a trois sortes d'éléments :
+  - la tâche : une commande, avec une durée prévue, des ressources
+    (machines, cœurs, temps maximal), des paramètres, un code de retour
+    et un journal ;
+  - la chaîne : des éléments qui passent l'un après l'autre. Le suivant
+    ne démarre que si le précédent a réussi ;
+  - le workflow : des éléments qui passent en même temps, sauf quand une
+    dépendance oblige l'un à attendre l'autre.
 
-  Tout ce qui est manipulé est un élément (classe abstraite
-  AbstractTache). Un élément possède :
-    - un identifiant unique (UUID généré automatiquement) ;
-    - un titre (obligatoire, non vide, unique dans le projet) ;
-    - une description ;
-    - un état ;
-    - une échéance (date limite, facultative) ;
-    - une planification ;
-    - une progression en pourcentage (0 à 100).
+Une chaîne ou un workflow peut contenir d'autres chaînes ou workflows,
+sans limite.
 
-  Il existe trois types d'éléments :
-    - Tâche (Tache) : exécution d'une commande. Elle possède en plus
-      une commande, une durée prévue, des paramètres (clé = valeur),
-      des ressources, un code de retour et un journal.
-    - Chaîne (ChaineTaches) : éléments exécutés l'un après l'autre.
-      Un élément ne démarre que si tous les précédents ont réussi.
-    - Workflow : éléments exécutés en parallèle, sauf quand une
-      dépendance impose d'attendre un autre élément.
+Tous les éléments ont un titre (unique dans le projet), une
+description, un état, une échéance, une planification et une
+progression de 0 à 100 %.
 
-  Une chaîne ou un workflow peut contenir des tâches, mais aussi
-  d'autres chaînes ou workflows, sans limite de profondeur.
-  Supprimer un conteneur supprime tout son contenu.
+Les états : en attente, en cours, réussie, échouée, annulée, ignorée.
 
-2.2 Les valeurs fixes
+Une planification est soit ponctuelle (une seule exécution à une date),
+soit récurrente (une exécution à intervalle fixe, un certain nombre de
+fois).
 
-  États possibles :
-    EN_ATTENTE, EN_COURS, REUSSIE, ECHOUEE, ANNULEE, IGNOREE
-
-  Conditions de dépendance :
-    SUCCES   : la destination attend que la source ait réussi ;
-    ECHEC    : la destination attend que la source ait échoué ;
-    TERMINEE : la destination attend que la source soit finie,
-               qu'elle ait réussi ou échoué.
-
-  Types de planification :
-    PONCTUELLE : une seule exécution à la date de début ;
-    RECURRENTE : exécutions répétées à intervalle fixe, avec un
-                 nombre d'exécutions prévu.
-
-2.3 Les composants d'une tâche
-
-  - Ressources : nombre de machines (>= 1), nombre de cœurs (>= 1),
-    temps maximal d'exécution (> 0, 20 minutes par défaut).
-  - Paramètres : liste de paires clé = valeur.
-  - Planification : type, date de début, fréquence, nombre
-    d'exécutions prévues et nombre d'exécutions déjà faites.
-  - Journal : liste horodatée des événements de la tâche.
-
-2.4 Les dépendances
-
-  Une dépendance relie deux éléments d'un même workflow :
-  « l'élément destination attend l'élément source, selon une
-  condition ». Les règles suivantes sont garanties :
-    - source et destination sont deux enfants directs du workflow ;
-    - un élément ne peut pas dépendre de lui-même ;
-    - pas de doublon (même source et même destination) ;
-    - pas de cycle (A attend B, B attend A) : toute dépendance qui
-      créerait un cycle est refusée ;
-    - supprimer un élément supprime aussi ses dépendances.
-
-2.5 Règles de validation
-
-  Les valeurs invalides sont refusées et la valeur précédente est
-  conservée :
-    - titre vide, ou titre déjà utilisé par un autre élément ;
-    - durée prévue nulle ou négative ;
-    - nombre de machines ou de cœurs inférieur à 1 ;
-    - temps maximal nul ou négatif ;
-    - fréquence nulle ou négative pour une planification récurrente.
+Une dépendance relie deux éléments d'un même workflow : la destination
+attend la source. Il y a trois conditions : la source a réussi, la
+source a échoué, ou la source est finie (peu importe le résultat).
 
 
----------------------------------------------------------------------
-3. FONCTIONNALITÉS
----------------------------------------------------------------------
+3. Les fonctionnalités
+----------------------
 
-F1. Affichage des éléments
+Affichage
+  - Voir tous les éléments dans un arbre, avec leur titre, type, état,
+    progression et échéance.
+  - Voir un dessin de l'élément sélectionné : une boîte par élément,
+    colorée selon l'état, les liens d'une chaîne et les flèches de
+    dépendance d'un workflow. On peut zoomer et cliquer sur une boîte.
+  - Cacher ou réafficher chaque panneau. La disposition de la fenêtre
+    est gardée d'une fois sur l'autre.
 
-  F1.1 Afficher tous les éléments sous forme d'arbre (panneau de
-       navigation, à gauche), avec les colonnes Titre, Type, État,
-       Progression et Échéance.
-  F1.2 Afficher une représentation graphique de l'élément sélectionné
-       (panneau de visualisation, au centre) : une boîte par élément,
-       colorée selon son état, avec sa barre de progression, les
-       liens d'enchaînement des chaînes et les flèches de dépendance
-       des workflows (couleur selon la condition, trait plein si la
-       dépendance est satisfaite, pointillé sinon).
-  F1.3 Zoomer, dézoomer et réinitialiser le zoom de la visualisation.
-  F1.4 Sélectionner un élément en cliquant sur sa boîte dans la
-       visualisation (la ligne correspondante est sélectionnée et
-       dépliée dans l'arbre).
-  F1.5 Afficher et masquer chaque panneau (navigation, visualisation,
-       propriétés) et la barre d'outils (menu Affichage).
-  F1.6 Mémoriser la disposition de la fenêtre d'une session à l'autre.
+Création, modification, suppression
+  - Créer une tâche, une chaîne ou un workflow, à la racine ou dans un
+    conteneur.
+  - Modifier un élément dans le panneau Propriétés (général,
+    planification, ressources) ou directement dans l'arbre.
+  - Refuser les valeurs impossibles : titre vide ou déjà pris, durée
+    nulle, 0 machine, 0 cœur, temps maximal nul. L'ancienne valeur est
+    gardée.
+  - Supprimer un élément avec tout ce qu'il contient.
+  - Repartir d'un projet vide (Nouveau).
 
-F2. Affichage et édition des détails (panneau de propriétés, à droite)
+Dépendances
+  - Ajouter et supprimer des dépendances dans un workflow.
+  - Refuser une dépendance qui crée une boucle, un doublon, ou un
+    élément qui s'attend lui-même.
 
-  F2.1 Onglet Général : identifiant, type, titre, description, état,
-       échéance, progression ; pour une tâche, commande, durée prévue
-       et code de retour.
-  F2.2 Onglet Planification : type (ponctuelle ou récurrente), date de
-       début, fréquence (active seulement si récurrente) et date de
-       la prochaine exécution.
-  F2.3 Onglet Ressources (tâches) : nombre de machines, nombre de
-       cœurs, temps maximal.
-  F2.4 Onglet Journal (tâches) : tableau horodaté des événements,
-       mis à jour en direct pendant la simulation, avec un bouton
-       pour effacer le journal.
-  F2.5 Onglet Dépendances (workflows) : liste des dépendances, ajout
-       (source, condition, destination) et suppression.
-  F2.6 Modifier le titre, l'état et l'échéance directement dans
-       l'arbre (double-clic ou F2).
-  F2.7 Contrôle de saisie : toute valeur invalide est refusée
-       (voir 2.5) ; un titre déjà utilisé est refusé avec un message.
-  F2.8 Pendant une simulation, l'édition est verrouillée ; seul le
-       journal reste consultable.
+Simulation
+  - Démarrer, suspendre, reprendre, arrêter, accélérer (jusqu'à x64)
+    et ralentir.
+  - Respecter l'ordre des chaînes, les dépendances des workflows et
+    les dates de planification.
+  - Relancer les tâches récurrentes autant de fois que prévu.
+  - Simuler des échecs : code 1 pour une commande "false" ou qui
+    commence par "fail", code 124 si la durée prévue dépasse le temps
+    maximal, code 0 sinon.
+  - Passer en "ignorée" un élément qui ne pourra jamais démarrer.
+  - Écrire dans le journal de chaque tâche son début, sa fin et son
+    code de retour.
+  - Mettre à jour en direct l'arbre, les barres de progression, le
+    dessin et la barre d'état.
 
-F3. Création et suppression
+Recherche et filtres
+  - Chercher par titre.
+  - Filtrer par type, par état, et n'afficher que les éléments en
+    retard. Les filtres se combinent.
 
-  F3.1 Créer une tâche, une chaîne ou un workflow (menu Ajouter,
-       barre d'outils, Ctrl+T pour une tâche).
-  F3.2 Le nouvel élément est ajouté dans le conteneur sélectionné
-       (chaîne ou workflow), ou à côté de l'élément sélectionné.
-  F3.3 Cliquer dans une zone vide de l'arbre désélectionne tout :
-       le prochain élément créé est alors ajouté à la racine.
-  F3.4 Les titres par défaut sont numérotés automatiquement pour
-       rester uniques (« Nouvelle tâche 1 », « Nouvelle tâche 2 »...).
-  F3.5 Supprimer l'élément sélectionné et tout son contenu (touche
-       Suppr), après confirmation.
+Fichiers
+  - Enregistrer et ouvrir un projet dans notre format XML (.task) ou
+    en JSON (.json). Tout est gardé : arbre, dépendances,
+    planifications, ressources, paramètres, états, journaux.
+  - Refuser un fichier abîmé ou qui contient une boucle.
+  - Prévenir avant de perdre des modifications non enregistrées.
 
-F4. Dépendances
-
-  F4.1 Ajouter une dépendance entre deux éléments d'un workflow avec
-       la condition SUCCES, ECHEC ou TERMINEE.
-  F4.2 Refuser une dépendance invalide (cycle, doublon, élément
-       relié à lui-même) avec un message d'erreur.
-  F4.3 Supprimer une dépendance.
-
-F5. Planification
-
-  F5.1 Planifier un élément de façon ponctuelle (une date de début).
-  F5.2 Planifier un élément de façon récurrente (date de début,
-       fréquence, nombre d'exécutions prévues).
-  F5.3 Calculer la date de la prochaine exécution.
-  F5.4 Un élément ne démarre dans la simulation qu'une fois sa date
-       d'exécution atteinte.
-
-F6. Simulation de l'exécution
-
-  F6.1 Démarrer (F5), suspendre (F6), reprendre (F7) et arrêter (F8)
-       la simulation. Arrêter remet tous les éléments à EN_ATTENTE.
-  F6.2 Accélérer et ralentir la simulation (vitesse de x1 à x64).
-  F6.3 Faire avancer le temps simulé : chaque tâche passe de
-       EN_ATTENTE à EN_COURS puis à REUSSIE ou ECHOUEE, selon sa
-       durée prévue.
-  F6.4 Respecter l'ordre des chaînes et les dépendances des
-       workflows ; les éléments indépendants d'un workflow
-       s'exécutent en parallèle.
-  F6.5 Simuler les codes de retour :
-         0   : succès ;
-         1   : échec simulé (commande « false » ou commençant par
-               « fail ») ;
-         124 : temps maximal dépassé (durée prévue > temps maximal).
-  F6.6 Marquer IGNOREE un élément qui ne pourra jamais démarrer (par
-       exemple, condition ECHEC alors que la source a réussi), pour
-       que son conteneur puisse se terminer.
-  F6.7 Calculer l'état d'un conteneur à partir de ses enfants :
-       ECHOUEE si un enfant a échoué, REUSSIE sinon.
-  F6.8 Relancer une tâche récurrente à chaque nouvelle échéance,
-       jusqu'au nombre d'exécutions prévu.
-  F6.9 Écrire dans le journal de chaque tâche son démarrage, sa fin
-       et son code de retour, horodatés au temps simulé.
-  F6.10 Refuser de démarrer si le projet contient un cycle de
-        dépendances.
-
-F7. Suivi de la progression
-
-  F7.1 Progression d'une tâche : temps écoulé / durée prévue (0 à
-       100 %).
-  F7.2 Progression d'une chaîne ou d'un workflow : moyenne de la
-       progression de ses enfants.
-  F7.3 Mise à jour automatique de l'arbre, des barres de progression
-       et de la visualisation à chaque pas de simulation.
-  F7.4 Barre d'état : temps simulé, vitesse, état de la simulation.
-
-F8. Recherche et filtrage
-
-  F8.1 Rechercher par titre (champ de recherche, filtrage en direct).
-  F8.2 Filtrer par type (Tâche, Chaîne, Workflow).
-  F8.3 Filtrer par état (un ou plusieurs états).
-  F8.4 Afficher uniquement les éléments en retard (échéance dépassée
-       alors que l'élément est EN_ATTENTE ou EN_COURS).
-  F8.5 Combiner les critères ; réinitialiser tous les filtres.
-  F8.6 Un conteneur reste affiché si l'un de ses enfants correspond
-       au filtre.
-
-F9. Enregistrement et chargement
-
-  F9.1 Enregistrer le projet (Ctrl+S) dans notre propre format XML
-       (extension .task) ou en JSON.
-  F9.2 Exporter explicitement en JSON ou en XML (menu Fichier).
-  F9.3 Ouvrir un projet .task ou .json (Ctrl+O). Tout est restauré :
-       arbre, dépendances, planifications, ressources, paramètres,
-       états, journaux.
-  F9.4 Vérifier le fichier au chargement : un fichier invalide ou
-       contenant un cycle est refusé sans modifier le projet ouvert.
-  F9.5 Signaler les modifications non enregistrées (astérisque dans
-       le titre de la fenêtre) et demander confirmation avant de les
-       perdre (Ouvrir, Quitter).
-
-F10. Aide
-
-  F10.1 Ouvrir la documentation Doxygen générée (F1).
-  F10.2 Fenêtre « À propos ».
+Aide
+  - Ouvrir la documentation Doxygen du code (F1) et la fenêtre
+    À propos.
 
 
----------------------------------------------------------------------
-4. CONTRAINTES TECHNIQUES
----------------------------------------------------------------------
+4. Contraintes
+--------------
 
-  - Architecture Modèle / Vue / Contrôleur de Qt :
-      modèle : ModeleElements (dérivé de QAbstractItemModel) ;
-      filtre : FiltreTachesProxyModel (dérivé de
-               QSortFilterProxyModel) ;
-      vues   : QTreeView (arbre), QGraphicsView (visualisation) ;
-      contrôleurs : widgets du panneau de propriétés et actions des
-                    menus de MainWindow.
-  - Import et export découplés du modèle grâce à l'interface
-    ISerialiseur (SerialiseurXml, SerialiseurJson).
-  - Simulation dans une classe dédiée (Simulateur, un QObject piloté
-    par un QTimer), qui communique avec l'interface par signaux.
-  - Propriété des enfants par std::unique_ptr : supprimer un
-    conteneur libère tout son contenu.
-  - Compilation avec CMake sur les machines de l'école (Qt 6.8,
-    CMake 3.31), avec les options -Wall -Wextra -Wpedantic.
-  - Chaque classe est documentée avec Doxygen et son auteur est
-    identifié.
+  - Architecture modèle / vue de Qt : ModeleElements hérite de
+    QAbstractItemModel, l'arbre est un QTreeView, le filtre un
+    QSortFilterProxyModel, le dessin un QGraphicsView.
+  - Le modèle et l'interface communiquent par signaux et slots.
+  - Les éléments utilisent le patron Composite. Un conteneur possède
+    ses enfants (std::unique_ptr) : le supprimer libère tout.
+  - La lecture et l'écriture des fichiers passent par une interface
+    (ISerialiseur), avec une classe pour le XML et une pour le JSON.
+  - Le projet compile sans warning sur les machines de l'école (Qt 6.8,
+    CMake 3.31, options -Wall -Wextra -Wpedantic).
+  - Le code est documenté avec Doxygen.
+  - Le CMakeLists.txt permet aussi de générer la documentation
+    (cible doc), une archive des sources (cible archive) et le listing
+    du code (cible listing).
 
 
----------------------------------------------------------------------
-5. LIMITES CONNUES
----------------------------------------------------------------------
+5. Ce qui n'est pas fait
+------------------------
 
-  - La commande des tâches n'est pas réellement exécutée (simulation).
-  - Le bouton « Démarrer » simule tout le projet, pas seulement
+  - Démarrer lance la simulation de tout le projet, pas seulement de
     l'élément sélectionné.
-  - Les paramètres d'une tâche ne sont pas modifiables depuis
-    l'interface (ils sont lus et écrits dans les fichiers).
-  - Annuler et Rétablir (Ctrl+Z, Ctrl+Y) ne sont pas encore
-    opérationnels.
+  - Annuler et Rétablir ne fonctionnent pas.
+  - Le journal ne peut pas être exporté depuis l'interface.
+  - Pas de traductions (l'application est en français).
 
 
----------------------------------------------------------------------
-6. RÉPARTITION DU TRAVAIL
----------------------------------------------------------------------
+6. Qui a fait quoi
+------------------
 
-  ASSOGBA Jean-Marie : modèle métier (AbstractTache, Tache,
-    TacheComposite, ChaineTaches, Workflow, Dependance, Planification,
-    Ressources, Journal, Types).
+ASSOGBA Jean-Marie : le modèle (AbstractTache, Tache, TacheComposite,
+ChaineTaches, Workflow, Dependance, Planification, Ressources, Journal,
+Types).
 
-  BARRO Mouhamed Lamine : interface graphique (MainWindow,
-    mainwindow.ui), modèle Qt (ModeleElements), filtre
-    (FiltreTachesProxyModel), sérialisation (ISerialiseur,
-    SerialiseurXml, SerialiseurJson) et simulation (Simulateur).
+BARRO Mouhamed Lamine : l'interface (MainWindow, mainwindow.ui), le
+modèle Qt (ModeleElements), le filtre (FiltreTachesProxyModel), les
+fichiers (ISerialiseur, SerialiseurXml, SerialiseurJson) et la
+simulation (Simulateur).

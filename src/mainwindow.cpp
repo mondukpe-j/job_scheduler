@@ -819,25 +819,25 @@ void MainWindow::onActionAProposTriggered()
 }
 
 
-void MainWindow::onActionAfficherNavigationTriggered(bool checked)
+void MainWindow::onActionAfficherNavigationTriggered(bool /*checked*/)
 {
 
 }
 
 
-void MainWindow::onActionAfficherVisualisationTriggered(bool checked)
+void MainWindow::onActionAfficherVisualisationTriggered(bool /*checked*/)
 {
 
 }
 
 
-void MainWindow::onActionAfficherProprietesTriggered(bool checked)
+void MainWindow::onActionAfficherProprietesTriggered(bool /*checked*/)
 {
 
 }
 
 
-void MainWindow::onActionAfficherBarreOutilsTriggered(bool checked)
+void MainWindow::onActionAfficherBarreOutilsTriggered(bool /*checked*/)
 {
 
 }
@@ -2100,7 +2100,7 @@ void MainWindow::mettreAJourPanneauDependances() {
         ui->tableWidgetDependances->setItem(row, 2, itemDst);
     }
 }
-void MainWindow::onToolButtonFiltreTriggered(QAction *arg1)
+void MainWindow::onToolButtonFiltreTriggered(QAction * /*arg1*/)
 {
 
 }
