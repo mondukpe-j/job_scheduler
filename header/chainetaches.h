@@ -2,7 +2,7 @@
 #define CHAINETACHES_H
 
 /**
- * @file ChaineTaches.h
+ * @file chainetaches.h
  * @brief Conteneur exécutant ses éléments enfants de manière séquentielle.
  * @author ASSOGBA Jean-Marie, BARRO Lamine
  */

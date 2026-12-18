@@ -1,6 +1,12 @@
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 
+/**
+ * @file mainwindow.h
+ * @brief Fenêtre principale : menus, arbre, visualisation, panneau de propriétés et pilotage de la simulation.
+ * @author BARRO Lamine
+ */
+
 #include <QMainWindow>
 #include <QPoint>
 #include "filtretachesproxymodel.h"

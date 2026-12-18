@@ -2,7 +2,7 @@
 #define TACHECOMPOSITE_H
 #pragma once
 /**
- * @file TacheComposite.h
+ * @file tachecomposite.h
  * @brief Classe abstraite regroupant plusieurs sous-éléments (Composite).
  * @author ASSOGBA Jean-Marie, BARRO Lamine
  */

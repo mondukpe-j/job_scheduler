@@ -1,3 +1,9 @@
+/**
+ * @file modeleelements.cpp
+ * @brief Implémentation du modèle Qt ModeleElements.
+ * @author BARRO Lamine
+ */
+
 #include "modeleelements.h"
 #include "workflow.h"
 

@@ -2,7 +2,7 @@
 #define WORKFLOW_H
 
 /**
- * @file Workflow.h
+ * @file workflow.h
  * @brief Conteneur à exécution parallèle gouvernée par un graphe de dépendances.
  * @author ASSOGBA Jean-Marie, BARRO Lamine
  */

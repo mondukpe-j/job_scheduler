@@ -2,7 +2,7 @@
 #define PLANIFICATION_H
 
 /**
- * @file Planification.h
+ * @file planification.h
  * @brief Gestion de la date de début et de la récurrence d'un élément.
  * @author ASSOGBA Jean-Marie, BARRO Lamine
  */

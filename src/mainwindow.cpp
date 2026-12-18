@@ -1,3 +1,9 @@
+/**
+ * @file mainwindow.cpp
+ * @brief Implémentation de la fenêtre principale (MainWindow).
+ * @author BARRO Lamine
+ */
+
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 

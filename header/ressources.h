@@ -2,7 +2,7 @@
 #define RESSOURCES_H
 
 /**
- * @file Ressources.h
+ * @file ressources.h
  * @brief Ressources matérielles et limite temporelle associées à une tâche.
  * @author ASSOGBA Jean-Marie, BARRO Lamine
  */

@@ -1,7 +1,7 @@
 #include "ressources.h"
 
 /**
- * @file Ressources.cpp
+ * @file ressources.cpp
  * @brief Implémentation de la classe Ressources.
  * @author ASSOGBA Jean-Marie
  */

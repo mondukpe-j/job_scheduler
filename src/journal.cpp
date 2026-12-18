@@ -1,7 +1,7 @@
 #include "journal.h"
 
 /**
- * @file Journal.cpp
+ * @file journal.cpp
  * @brief Implémentation de la classe Journal.
  * @author ASSOGBA Jean-Marie
  */

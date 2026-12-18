@@ -1,7 +1,7 @@
 #include "planification.h"
 
 /**
- * @file Planification.cpp
+ * @file planification.cpp
  * @brief Implémentation de la planification des tâches.
  * @author ASSOGBA Jean-Marie
  */

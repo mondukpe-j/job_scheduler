@@ -2,7 +2,7 @@
 #define JOURNAL_H
 
 /**
- * @file Journal.h
+ * @file journal.h
  * @brief Gestion de l'historique d'exécution d'une tâche.
  * @author ASSOGBA Jean-Marie, BARRO Lamine
  */

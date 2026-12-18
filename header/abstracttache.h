@@ -2,7 +2,7 @@
 #define ABSTRACTTACHE_H
 
 /**
- * @file AbstractTache.h
+ * @file abstracttache.h
  * @brief Classe abstraite racine de tous les éléments du modèle (Composite).
  * @author ASSOGBA Jean-Marie, BARRO Lamine
  */

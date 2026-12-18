@@ -1,6 +1,12 @@
 #include "abstracttache.h"
 #include <QUuid> // pour  des identifiants uniques de tâches
 
+/**
+ * @file abstracttache.cpp
+ * @brief Implémentation de la classe AbstractTache.
+ * @author ASSOGBA Jean-Marie
+ */
+
 //constructeur
 
 AbstractTache::AbstractTache(const QString& titre,

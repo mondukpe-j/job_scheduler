@@ -1,3 +1,9 @@
+/**
+ * @file filtretachesproxymodel.cpp
+ * @brief Implémentation du filtre FiltreTachesProxyModel.
+ * @author BARRO Lamine
+ */
+
 #include "filtretachesproxymodel.h"
 #include "modeleelements.h"
 

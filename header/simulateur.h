@@ -2,7 +2,7 @@
 #define SIMULATEUR_H
 
 /**
- * @file Simulateur.h
+ * @file simulateur.h
  * @brief Moteur de simulation temporelle des éléments du modèle.
  * @author ASSOGBA Jean-Marie, BARRO Lamine
  */

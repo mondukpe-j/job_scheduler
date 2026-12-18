@@ -2,7 +2,7 @@
 #define TACHE_H
 
 /**
- * @file Tache.h
+ * @file tache.h
  * @brief Feuille du patron Composite représentant une tâche exécutable.
  * @author ASSOGBA Jean-Marie, BARRO Lamine
  */

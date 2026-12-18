@@ -2,7 +2,7 @@
 #define ISERIALISEUR_H
 
 /**
- * @file ISerialiseur.h
+ * @file iserialiseur.h
  * @brief Interface abstraite d'import/export du modèle (JSON et format personnalisé).
  * @author ASSOGBA Jean-Marie, BARRO Lamine
  */

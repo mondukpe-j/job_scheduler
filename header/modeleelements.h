@@ -2,7 +2,7 @@
 #define MODELEELEMENTS_H
 
 /**
- * @file ModeleElements.h
+ * @file modeleelements.h
  * @brief Modèle Qt hiérarchique exposant les éléments aux vues (QTreeView).
  * @author ASSOGBA Jean-Marie, BARRO Lamine
  */

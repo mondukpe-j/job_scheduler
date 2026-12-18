@@ -1,3 +1,9 @@
+/**
+ * @file main.cpp
+ * @brief Point d'entrée de l'application.
+ * @author BARRO Lamine
+ */
+
 #include "mainwindow.h"
 
 #include <QApplication>

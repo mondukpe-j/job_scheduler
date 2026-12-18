@@ -2,7 +2,7 @@
 #define DEPENDANCE_H
 
 /**
- * @file Dependance.h
+ * @file dependance.h
  * @brief Lien orienté de dépendance entre deux éléments d'un workflow.
  * @author ASSOGBA Jean-Marie, BARRO Lamine
  */

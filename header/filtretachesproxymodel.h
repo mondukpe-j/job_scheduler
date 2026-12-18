@@ -2,7 +2,7 @@
 #define FILTRETACHESPROXYMODEL_H
 
 /**
- * @file filtretachesProxyModel.h
+ * @file filtretachesproxymodel.h
  * @brief Proxy de filtrage multi-critères pour ModeleElements.
  * @author BARRO Lamine
  */
