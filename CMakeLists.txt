@@ -77,3 +77,21 @@ qt_generate_deploy_app_script(
     NO_UNSUPPORTED_PLATFORM_ERROR
 )
 install(SCRIPT ${deploy_script})
+
+# ---------------------------------------------------------------------------
+# Documentation Doxygen : cmake --build build --target doc
+# Génère doc/html à la racine et la copie à côté de l'exécutable,
+# où Aide > Documentation (F1) va la chercher.
+# ---------------------------------------------------------------------------
+find_package(Doxygen QUIET)
+if(DOXYGEN_FOUND)
+    add_custom_target(doc
+        COMMAND ${DOXYGEN_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+                ${CMAKE_CURRENT_SOURCE_DIR}/doc/html
+                $<TARGET_FILE_DIR:Job_scheduler>/doc/html
+        WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+        COMMENT "Génération de la documentation Doxygen"
+        VERBATIM
+    )
+endif()

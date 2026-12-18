@@ -75,3 +75,6 @@ CMakeLists.txt.user*
 # Sujets du projet (documents de l enseignant, hors code)
 Meta-projet_modifié.pdf
 Projet-LOA-2026.pdf
+
+# Documentation générée par Doxygen (doxygen Doxyfile)
+/doc/

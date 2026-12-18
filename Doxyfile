@@ -1,0 +1,52 @@
+# Configuration Doxygen du projet Job Scheduler
+# Génération : doxygen Doxyfile   (depuis la racine du projet)
+#          ou : cmake --build build --target doc
+# Résultat   : doc/html/index.html
+# Seules les options qui changent par rapport aux valeurs par défaut sont écrites ici.
+
+#---------------------------------------------------------------------------
+# Projet
+#---------------------------------------------------------------------------
+PROJECT_NAME           = "Gestionnaire de tâches (Job Scheduler)"
+PROJECT_BRIEF          = "Projet LAOA 2026 - ASSOGBA Jean-Marie, BARRO Lamine"
+OUTPUT_DIRECTORY       = doc
+OUTPUT_LANGUAGE        = French
+
+#---------------------------------------------------------------------------
+# Fichiers lus
+#---------------------------------------------------------------------------
+INPUT                  = docs/mainpage.md header src
+INPUT_ENCODING         = UTF-8
+FILE_PATTERNS          = *.h *.cpp *.md
+RECURSIVE              = NO
+USE_MDFILE_AS_MAINPAGE = docs/mainpage.md
+
+#---------------------------------------------------------------------------
+# Ce qui est extrait
+#---------------------------------------------------------------------------
+EXTRACT_ALL            = NO
+EXTRACT_PRIVATE        = NO
+EXTRACT_STATIC         = NO
+HIDE_UNDOC_MEMBERS     = NO
+SORT_MEMBER_DOCS       = NO
+FULL_PATH_NAMES        = NO
+JAVADOC_AUTOBRIEF      = NO
+
+#---------------------------------------------------------------------------
+# Avertissements
+#---------------------------------------------------------------------------
+QUIET                  = YES
+WARNINGS               = YES
+WARN_IF_UNDOCUMENTED   = YES
+WARN_IF_DOC_ERROR      = YES
+WARN_NO_PARAMDOC       = YES
+WARN_LOGFILE           = doxygen_warnings.log
+
+#---------------------------------------------------------------------------
+# Sorties
+#---------------------------------------------------------------------------
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+GENERATE_TREEVIEW      = YES
+SOURCE_BROWSER         = YES
+HAVE_DOT               = NO
