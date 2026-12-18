@@ -81,6 +81,11 @@ Simulation
     et ralentir.
   - Respecter l'ordre des chaînes, les dépendances des workflows et
     les dates de planification.
+  - Simuler un cluster : on choisit le nombre de machines et de cœurs
+    par machine. Chaque tâche prend les cœurs qu'elle demande et les
+    rend à la fin. S'il n'y a plus assez de cœurs libres, elle attend.
+    Si une tâche demande plus que tout le cluster, la simulation
+    s'arrête avec un message.
   - Relancer les tâches récurrentes autant de fois que prévu.
   - Simuler des échecs : code 1 pour une commande "false" ou qui
     commence par "fail", code 124 si la durée prévue dépasse le temps
@@ -135,7 +140,7 @@ Aide
 
   - Démarrer lance la simulation de tout le projet, pas seulement de
     l'élément sélectionné.
-  - Annuler et Rétablir ne fonctionnent pas.
+  - Pas d'Annuler / Rétablir.
   - Le journal ne peut pas être exporté depuis l'interface.
   - Pas de traductions (l'application est en français).
 

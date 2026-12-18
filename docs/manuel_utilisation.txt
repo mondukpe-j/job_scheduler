@@ -34,6 +34,8 @@ Pour avoir tout de suite des données, ouvrir exemples/exemple.json (ou
 exemples/exemple.task) avec Fichier > Ouvrir. Il y a des workflows, des
 chaînes les unes dans les autres, des tâches en retard, des tâches
 récurrentes et des tâches qui échouent exprès.
+Avant de lancer la simulation sur cet exemple, mettre 8 machines et
+8 cœurs par machine dans l'onglet Ressources (voir partie 7).
 
 
 2. La fenêtre
@@ -91,8 +93,13 @@ Dans les propriétés :
   - Planification : ponctuelle ou récurrente, date de début, fréquence
     (seulement en récurrente). La prochaine exécution est calculée
     toute seule.
-  - Ressources (tâche) : nombre de machines, nombre de cœurs, temps
-    maximal.
+  - Ressources : en haut, ce que la tâche demande (nombre de machines,
+    nombre de cœurs, temps maximal). En bas, le groupe "Simulation
+    (ressources globales)" : le cluster sur lequel tout tourne, avec
+    les machines disponibles et les cœurs par machine. La capacité
+    totale est calculée toute seule. Ce groupe est toujours accessible,
+    même sans rien sélectionner, et il est gardé pour la prochaine
+    fois.
   - Journal (tâche) : l'historique de la tâche, avec l'heure. Le bouton
     Effacer le vide.
   - Dépendances (workflow) : voir la partie 6.
@@ -156,11 +163,22 @@ Démarrer simule tout le projet, pas seulement l'élément sélectionné.
 Un élément attend sa date de début (onglet Planification) avant de
 partir.
 
+Avant de démarrer, régler le cluster dans l'onglet Ressources (groupe
+Simulation). Par défaut il n'y a qu'une machine avec un cœur. Pendant
+la simulation, chaque tâche prend les cœurs qu'elle demande et les
+rend quand elle finit. S'il n'y en a plus assez de libres, elle attend
+son tour. La barre d'état affiche le nombre de cœurs libres.
+
+Si une tâche demande plus que tout le cluster, la simulation s'arrête
+avec le message "Ressources insuffisantes". Pour l'exemple fourni, il
+faut au moins 8 machines et 8 cœurs par machine.
+
 Ce qu'on voit :
   - une tâche passe en cours, avance selon sa durée prévue, puis finit
     réussie ou échouée ;
   - dans une chaîne, si un élément échoue, la suite n'est pas lancée ;
   - dans un workflow, ce qui ne dépend de rien part en même temps ;
+  - une tâche qui n'a pas assez de cœurs libres attend ;
   - un élément qui ne pourra jamais partir passe en "ignorée" ;
   - une chaîne ou un workflow est échoué si un enfant a échoué, réussi
     sinon ;
