@@ -78,3 +78,6 @@ Projet-LOA-2026.pdf
 
 # Documentation générée par Doxygen (doxygen Doxyfile)
 /doc/
+
+# Fichiers mis de côté (local seulement)
+/trash/
