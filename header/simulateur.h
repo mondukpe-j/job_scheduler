@@ -14,6 +14,7 @@
 #include <QPointer>
 
 class AbstractTache;
+class Tache;
 class ModeleElements;
 class QTimer;
 
@@ -116,6 +117,25 @@ public slots:
      */
     bool enregistrer(const QString& cheminFichier) const;
 
+    /**
+     * @brief Configure les ressources matérielles du cluster avant une simulation.
+     * @param nombreMachines Nombre total de machines disponibles (>= 1).
+     * @param coeursParMachine Nombre de cœurs identique sur chaque machine (>= 1).
+     */
+    void configurerRessources(int nombreMachines, int coeursParMachine);
+
+    /** @brief Retourne le nombre total de machines configurées. */
+    int nombreMachines() const;
+
+    /** @brief Retourne le nombre de cœurs par machine. */
+    int coeursParMachine() const;
+
+    /** @brief Retourne la capacité totale du cluster en cœurs (machines * cœurs/machine). */
+    int coeursTotaux() const;
+
+    /** @brief Retourne le nombre total de cœurs actuellement libres sur l'ensemble des machines. */
+    int coeursLibresTotaux() const;
+
 signals:
     /**
      * @brief Signal émis lorsque l'horloge simulée change ou est réinitialisée.
@@ -142,6 +162,12 @@ signals:
      */
     void journalMisAJour(const QString& idTache, const EntreeJournal& entree);
 
+    /**
+     * @brief Signal émis lorsque la simulation s'arrête faute de ressources suffisantes.
+     * @param message Détail explicatif destiné à l'utilisateur.
+     */
+    void ressourcesInsuffisantes(const QString& message);
+
 private slots:
     /**
      * @brief Slot appelé à chaque expiration de m_timer pour faire progresser la simulation d'un pas.
@@ -159,6 +185,24 @@ private:
      * @param delta Durée simulée écoulée depuis le tick précédent.
      */
     void avancerElementRecursif(AbstractTache* element, Duration delta);
+
+    /** @brief Vérifie si la tâche peut théoriquement tenir sur le cluster configuré. */
+    bool verifierCapaciteCluster(const Tache* tache, QString& messageErreur) const;
+
+    /** @brief Tente de réserver les machines et cœurs demandés par la tâche. */
+    bool allouerRessources(const Tache* tache);
+
+    /** @brief Libère les machines et cœurs précédemment réservés par la tâche. */
+    void libererRessources(const Tache* tache);
+
+    /** @brief Réinitialise toutes les allocations et remet chaque machine à pleine capacité. */
+    void reinitialiserRessources();
+
+    int m_nbMachinesTotal = 1;                             /**< Nombre total de machines du cluster. */
+    int m_coeursParMachine = 1;                            /**< Nombre de cœurs disponibles sur chaque machine. */
+    std::vector<int> m_coeursLibresParMachine;             /**< Cœurs libres courants pour chaque machine. */
+    QHash<const Tache*, QVector<QPair<int, int>>> m_allocations; /**< Allocations actives : tâche -> liste (indexMachine, coeurs). */
+    QString m_erreurRessourcesEnAttente;
 
     QDateTime m_tempsSimule;           /**< Horloge simulée courante (invalide lorsque la simulation est arrêtée). */
     double m_vitesse = 1.0;            /**< Facteur d'accélération de la simulation (par défaut x1.0). */

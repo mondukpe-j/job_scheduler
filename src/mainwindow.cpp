@@ -52,7 +52,13 @@
 #include <QAction>
 #include <QMenu>
 #include <QToolButton>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QFormLayout>
+#include <QLabel>
+#include <QSpinBox>
 #include <set>
+
 
 namespace {
 
@@ -658,6 +664,50 @@ void MainWindow::onSupprimerDependance() {
 }
 
 
+bool MainWindow::demanderRessourcesSimulation(int& nbMachines, int& coeursParMachine)
+{
+    QDialog dialogue(this);
+    dialogue.setWindowTitle(tr("Ressources disponibles pour la simulation"));
+    dialogue.setModal(true);
+
+    auto* layout = new QFormLayout(&dialogue);
+
+    auto* spinMachines = new QSpinBox(&dialogue);
+    spinMachines->setRange(1, 1024);
+    spinMachines->setValue(std::max(1, nbMachines));
+
+    auto* spinCoeurs = new QSpinBox(&dialogue);
+    spinCoeurs->setRange(1, 4096);
+    spinCoeurs->setValue(std::max(1, coeursParMachine));
+
+    auto* lblResume = new QLabel(&dialogue);
+    auto mettreAJourResume = [lblResume, spinMachines, spinCoeurs]() {
+        const int m = spinMachines->value();
+        const int c = spinCoeurs->value();
+        lblResume->setText(tr("Capacité totale : %1 cœur(s) (%2 machine(s) × %3 cœur(s))").arg(m * c).arg(m).arg(c));
+    };
+    mettreAJourResume();
+
+    connect(spinMachines, &QSpinBox::valueChanged, &dialogue, mettreAJourResume);
+    connect(spinCoeurs, &QSpinBox::valueChanged, &dialogue, mettreAJourResume);
+
+    layout->addRow(tr("Nombre de machines :"), spinMachines);
+    layout->addRow(tr("Cœurs par machine :"), spinCoeurs);
+    layout->addRow(lblResume);
+
+    auto* boutons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialogue);
+    connect(boutons, &QDialogButtonBox::accepted, &dialogue, &QDialog::accept);
+    connect(boutons, &QDialogButtonBox::rejected, &dialogue, &QDialog::reject);
+    layout->addRow(boutons);
+
+    if (dialogue.exec() != QDialog::Accepted)
+        return false;
+
+    nbMachines = spinMachines->value();
+    coeursParMachine = spinCoeurs->value();
+    return true;
+}
+
 void MainWindow::onActionDemarrerTriggered()
 {
     if (!m_simulateur || !m_modele)
@@ -675,9 +725,22 @@ void MainWindow::onActionDemarrerTriggered()
         return;
     }
 
+    int nbMachines = m_simulateur->nombreMachines();
+    int coeursParMachine = m_simulateur->coeursParMachine();
+    if (!demanderRessourcesSimulation(nbMachines, coeursParMachine))
+        return; // Annulation par l'utilisateur
+
+    m_simulateur->configurerRessources(nbMachines, coeursParMachine);
     m_simulateur->demarrer();
     mettreAJourActions();
     mettreAJourBarreEtat();
+}
+
+void MainWindow::onRessourcesInsuffisantes(const QString& message)
+{
+    onSimulationMiseAJour();
+    ui->statusbar->showMessage(tr("Simulation arrêtée : ressources insuffisantes."), 5000);
+    QMessageBox::critical(this, tr("Ressources insuffisantes"), message);
 }
 
 
@@ -1384,6 +1447,7 @@ void MainWindow::initialiserConnexions()
         connect(m_simulateur, &Simulateur::etatSimulateurModifie, this, &MainWindow::mettreAJourActions);
         connect(m_simulateur, &Simulateur::tempsSimuleModifie, this, &MainWindow::onTempsSimuleModifie);
         connect(m_simulateur, &Simulateur::journalMisAJour, this, &MainWindow::onJournalMisAJour);
+        connect(m_simulateur, &Simulateur::ressourcesInsuffisantes, this, &MainWindow::onRessourcesInsuffisantes);
     }
     connect(ui->actionRalentir, &QAction::triggered, this, &MainWindow::onActionRalentirTriggered);
     connect(ui->actionAccelerer, &QAction::triggered, this, &MainWindow::onActionAccelererTriggered);
@@ -1748,10 +1812,11 @@ void MainWindow::mettreAJourActions()
     ui->actionNouveauWorkflow->setEnabled(!simActive);
 
     // Exécution
-    ui->actionDemarrer->setEnabled(aElements && !simActive);
+    const bool simEnPause = (m_simulateur && !simActive && m_simulateur->tempsSimule().isValid());
+    ui->actionDemarrer->setEnabled(aElements && !simActive && !simEnPause);
     ui->actionSuspendre->setEnabled(simActive);
-    ui->actionReprendre->setEnabled(aElements && !simActive);
-    ui->actionArreter->setEnabled(simActive || aElements);
+    ui->actionReprendre->setEnabled(simEnPause);
+    ui->actionArreter->setEnabled(simActive || simEnPause);
     const double vitesseCourante = m_simulateur ? m_simulateur->vitesse() : VITESSE_MIN;
     ui->actionAccelerer->setEnabled(simActive && vitesseCourante < VITESSE_MAX);
     ui->actionRalentir->setEnabled(simActive && vitesseCourante > VITESSE_MIN);
@@ -1770,7 +1835,13 @@ void MainWindow::mettreAJourBarreEtat()
     if (m_simulateur)
     {
         const QString horloge = m_simulateur->tempsSimule().isValid() ? m_simulateur->tempsSimule().toString(QStringLiteral("dd/MM/yyyy HH:mm:ss")) : tr("--");
-        etatSim = m_simulateur->estActif() ? tr("Simulation en cours (%1, x%2)").arg(horloge).arg(m_simulateur->vitesse(), 0, 'f', 1) : tr("Simulation à l'arrêt (%1)").arg(horloge);
+        etatSim = m_simulateur->estActif()
+                      ? tr("Simulation en cours (%1, x%2 | %3/%4 cœurs libres)")
+                            .arg(horloge)
+                            .arg(m_simulateur->vitesse(), 0, 'f', 1)
+                            .arg(m_simulateur->coeursLibresTotaux())
+                            .arg(m_simulateur->coeursTotaux())
+                      : tr("Simulation à l'arrêt (%1)").arg(horloge);
     }
 
     ui->statusbar->showMessage(tr("%1  |  %2 élément(s)  |  %3  |  Zoom : %4%").arg(nomProjet).arg(nbElements).arg(etatSim).arg(static_cast<int>(std::lround(m_facteurZoom * 100.0))));

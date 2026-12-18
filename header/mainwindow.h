@@ -201,6 +201,12 @@ private slots:
     void onEtatSimulateurModifie(bool actif);
 
     /**
+     * @brief Affiche une erreur bloquante lorsque le simulateur s'arrête par manque de ressources.
+     * @param message Description de l'insuffisance de ressources détectée.
+     */
+    void onRessourcesInsuffisantes(const QString& message);
+
+    /**
      * @brief Notifie le modèle et synchronise les propriétés et le graphe pour un élément mis à jour par le simulateur.
      * @param element Élément modifié durant la simulation.
      */
@@ -352,6 +358,14 @@ private:
      * @param element Élément métier à sélectionner (désélectionne tout si nullptr).
      */
     void selectionnerElement(AbstractTache* element);
+
+    /**
+     * @brief Ouvre une boîte de dialogue demandant le nombre de machines et de cœurs par machine.
+     * @param nbMachines Valeur initiale et résultat du nombre de machines.
+     * @param coeursParMachine Valeur initiale et résultat du nombre de cœurs par machine.
+     * @return true si l'utilisateur a validé, false s'il a annulé.
+     */
+    bool demanderRessourcesSimulation(int& nbMachines, int& coeursParMachine);
 };
 
 #endif // MAINWINDOW_H
