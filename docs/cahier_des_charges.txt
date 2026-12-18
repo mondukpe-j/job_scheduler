@@ -122,9 +122,12 @@ Aide
   - Le projet compile sans warning sur les machines de l'école (Qt 6.8,
     CMake 3.31, options -Wall -Wextra -Wpedantic).
   - Le code est documenté avec Doxygen.
-  - Le CMakeLists.txt permet aussi de générer la documentation
-    (cible doc), une archive des sources (cible archive) et le listing
-    du code (cible listing).
+  - On compile avec CMake, l'outil recommandé par Qt 6, à la place
+    d'un fichier .pro (qmake). Le CMakeLists.txt permet aussi de générer
+    la documentation (cible doc), une archive des sources (cible
+    archive) et le listing du code (cible listing).
+  - Un équivalent qmake est quand même fourni (job_scheduler.pro), avec
+    les mêmes cibles : make archive, make doc, make listing.
 
 
 5. Ce qui n'est pas fait

@@ -24,6 +24,14 @@ cmake --build build --target archive   # archive des sources (build/job_schedule
 cmake --build build --target listing   # tout le code dans build/listing.txt
 ```
 
+Le projet utilise CMake (recommandé par Qt 6) à la place d'un `.pro`. Un équivalent qmake est quand même fourni :
+
+```bash
+mkdir build-qmake && cd build-qmake
+qmake6 ../job_scheduler.pro
+make                 # puis make archive, make doc, make listing
+```
+
 Pour tester tout de suite, ouvrir `exemples/exemple.json` ou `exemples/exemple.task` avec Fichier > Ouvrir.
 
 ## Contenu du dépôt
@@ -34,5 +42,6 @@ Pour tester tout de suite, ouvrir `exemples/exemple.json` ou `exemples/exemple.t
 - `docs/` : cahier des charges, manuel d'utilisation, page d'accueil de la doc
 - `cmake/` : script de la cible listing
 - `Doxyfile` : configuration de la doc
+- `job_scheduler.pro` : équivalent qmake du `CMakeLists.txt`
 
 Le détail des fonctionnalités est dans `docs/cahier_des_charges.txt`, et la façon de s'en servir dans `docs/manuel_utilisation.txt`.

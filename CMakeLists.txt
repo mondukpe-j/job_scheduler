@@ -106,7 +106,7 @@ add_custom_target(archive
     COMMAND ${CMAKE_COMMAND} -E rm -rf ${CMAKE_BINARY_DIR}/archive
     COMMAND ${CMAKE_COMMAND} -E make_directory ${DOSSIER_ARCHIVE}
     COMMAND ${CMAKE_COMMAND} -E copy
-            CMakeLists.txt Doxyfile mainwindow.ui README.md LICENSE
+            CMakeLists.txt job_scheduler.pro Doxyfile mainwindow.ui README.md LICENSE
             ${DOSSIER_ARCHIVE}
     COMMAND ${CMAKE_COMMAND} -E copy_directory header   ${DOSSIER_ARCHIVE}/header
     COMMAND ${CMAKE_COMMAND} -E copy_directory src      ${DOSSIER_ARCHIVE}/src
