@@ -16,17 +16,52 @@
  */
 class Planification {
 public:
+    /**
+     * @brief Constructeur de la classe Planification.
+     * @param type Le type de planification.
+     * @param dateDebut La date de début de la planification.
+     * @param frequence La fréquence de la planification.
+     * @param nbExecPrevues Le nombre d'exécutions prévues.
+     */
     Planification(TypePlanification type = TypePlanification::PONCTUELLE,
                   const QDateTime& dateDebut = QDateTime::currentDateTime(),
                   Duration frequence = Duration{0}, int nbExecPrevues = 1);
 
+    /**
+     * @brief Retourne le type de la planification.
+     * @return Le type de la planification.
+     */
     TypePlanification gettype() const;
+
+    /**
+     * @brief Définit le type de la planification.
+     * @param type Le type de la planification.
+     */
     void setType(TypePlanification type);
 
+    /**
+     * @brief Retourne la date de début de la planification.
+     * @return La date de début de la planification.
+     */
     QDateTime getdateDebut() const;
+
+    /**
+     * @brief Définit la date de début de la planification.
+     * @param dateDebut La date de début de la planification.
+     */
     void setDateDebut(const QDateTime& dateDebut);
 
+    /**
+     * @brief Retourne la fréquence de la planification.
+     * @return La fréquence de la planification.
+     */
     Duration getfrequence() const;
+
+    /**
+     * @brief Définit la fréquence de la planification.
+     * @param frequence La fréquence de la planification.
+     * @return true si la fréquence est valide, false sinon.
+     */
     bool setFrequence(Duration frequence);
 
     /**
@@ -37,20 +72,46 @@ public:
     QDateTime prochaineExecution(const QDateTime& dateRef = QDateTime::currentDateTime()) const;
 
     /**
-     * @brief Indique si l'élément doit démarrer à la date fournie.
+     * @brief Vérifie si la planification est due.
+     * @param dateRef La date de référence.
+     * @return true si la planification est due, false sinon.
      */
     bool estDue(const QDateTime& dateRef = QDateTime::currentDateTime()) const;
 
-    int getNbExecPrevues() const;  // Méthode pour obtenir le nombre d'exécutions prévues
-    int getNbExecutions() const;  // Méthode pour obtenir le nombre d'exécutions effectuées
+    /**
+     * @brief Retourne le nombre d'exécutions prévues.
+     * @return Le nombre d'exécutions prévues.
+     */
+    int getNbExecPrevues() const;
 
-    bool setNbExecPrevues(int nb);  // Méthode pour définir le nombre d'exécutions prévues
+    /**
+     * @brief Retourne le nombre d'exécutions effectuées.
+     * @return Le nombre d'exécutions effectuées.
+     */
+    int getNbExecutions() const;
 
-    void saveExecution();  // Méthode pour enregistrer une exécution
+    /**
+     * @brief Définit le nombre d'exécutions prévues.
+     * @param nb Le nombre d'exécutions prévues.
+     * @return true si le nombre d'exécutions prévues est valide, false sinon.
+     */
+    bool setNbExecPrevues(int nb);
 
-    void reinitExec();  // Méthode pour réinitialiser le compteur d'exécutions
+    /**
+     * @brief Enregistre une exécution de la planification.
+     */
+    void saveExecution();
 
-    bool estTerminee() const;  // Méthode pour verifier si la planification est terminée (pour les planifications récurrentes)
+    /**
+     * @brief Réinitialise le nombre d'exécutions.
+     */
+    void reinitExec();
+
+    /**
+     * @brief Vérifie si la planification est terminée.
+     * @return true si la planification est terminée, false sinon.
+     */
+    bool estTerminee() const;
 
 private:
     TypePlanification type = TypePlanification::PONCTUELLE;

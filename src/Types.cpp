@@ -7,12 +7,6 @@
  * @author ASSOGBA Jean-Marie
  */
 
-/**
- * @brief Convertit un état en chaîne de caractères.
- * @param etat L'état à convertir.
- * @return La représentation en chaîne de caractères de l'état.
- */
-
  QString etatVersChaine(Etat etat) {
     /*un etat  peut  etre  IGNOREE,
     EN_ATTENTE,EN_COURS,REUSSIE,ANNULEE,ECHOUEE*/
@@ -34,13 +28,6 @@
     }
 }
 
-/**
- * @brief Convertit une chaîne de caractères en état.
- * @param texte La chaîne de caractères à convertir.
- * @return L'état correspondant à la chaîne de caractères.
- */
-
-
 Etat chaineVersEtat(const QString& texte) {
     if (texte == "IGNOREE") {
         return Etat::IGNOREE;
@@ -58,12 +45,6 @@ Etat chaineVersEtat(const QString& texte) {
     return Etat::IGNOREE;
 }
 
-/**
- * @brief Convertit une chaîne de caractères en état.
- * @param texte La chaîne de caractères à convertir.
- * @return L'état correspondant à la chaîne de caractères.
- */
-
 QString typePlanificationVersChaine(TypePlanification type){
     /*un type de planifaication  peut  etre  
     PONCTUELLE,RECURRENTE*/
@@ -77,11 +58,6 @@ QString typePlanificationVersChaine(TypePlanification type){
     }
 }
 
-/**
- * @brief Convertit une chaîne de caractères en type de planification.
- * @param texte La chaîne de caractères à convertir.
- * @return Le type de planification correspondant à la chaîne de caractères.
- */
 TypePlanification chaineVersTypePlanification(const QString& texte) {
     if (texte == "PONCTUELLE") {
         return TypePlanification::PONCTUELLE;
@@ -90,12 +66,6 @@ TypePlanification chaineVersTypePlanification(const QString& texte) {
     }
     return TypePlanification::PONCTUELLE;
 }
-
-/**
- * @brief Convertit une condition de dépendance en chaîne de caractères.
- * @param condition La condition de dépendance à convertir.
- * @return La représentation en chaîne de caractères de la condition de dépendance.
- */
 
 QString conditionVersChaine(ConditionDependance condition){
     /*une condition  peut  etre  SUCCES,ECHEC,TERMINEE*/
@@ -110,12 +80,6 @@ QString conditionVersChaine(ConditionDependance condition){
             return "SUCCES";
     }
 }
-
-/**
- * @brief Convertit une chaîne de caractères en condition de dépendance.
- * @param texte La chaîne de caractères à convertir.
- * @return La condition de dépendance correspondant à la chaîne de caractères.
- */
 
 ConditionDependance chaineVersCondition(const QString& texte){
     
