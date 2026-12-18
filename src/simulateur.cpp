@@ -484,6 +484,31 @@ void Simulateur::avancerElementRecursif(AbstractTache* element, Duration delta)
             for (const auto& enfant : composite->enfants())
                 avancerElementRecursif(enfant.get(), delta);
 
+            // Détection d'un conteneur bloqué : plus aucun enfant ne peut changer d'état
+            // (ex. condition ECHEC alors que la source a réussi, ou chaîne arrêtée par un échec)
+            bool unEnfantPeutEncoreAvancer = false;
+            for (const auto& enfant : composite->enfants())
+            {
+                const Etat e = enfant->getEtat();
+                if (e == Etat::EN_COURS || (e == Etat::EN_ATTENTE && composite->peutDemarrerEnfant(enfant.get())))
+                {
+                    unEnfantPeutEncoreAvancer = true;
+                    break;
+                }
+            }
+
+            if (!unEnfantPeutEncoreAvancer)
+            {
+                for (const auto& enfant : composite->enfants())
+                {
+                    if (enfant->getEtat() == Etat::EN_ATTENTE)
+                    {
+                        enfant->setEtat(Etat::IGNOREE);
+                        emit elementMisAJour(enfant.get());
+                    }
+                }
+            }
+
             // Synthèse de l'état global du conteneur à partir de ses enfants
             bool tousTerminaux = true;
             bool auMoinsUnEchec = false;

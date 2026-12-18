@@ -1,0 +1,1862 @@
+{
+    "elements": [
+        {
+            "dependances": [
+                {
+                    "condition": "SUCCES",
+                    "destinationId": "6cf20d9b-6a64-4c01-9d99-90da9fd96430",
+                    "sourceId": "139ef070-43a1-4040-9a54-1d4cac60fe87"
+                },
+                {
+                    "condition": "SUCCES",
+                    "destinationId": "1c5ea67f-4cac-47e4-9373-693da9cd2f33",
+                    "sourceId": "6cf20d9b-6a64-4c01-9d99-90da9fd96430"
+                },
+                {
+                    "condition": "ECHEC",
+                    "destinationId": "991212d4-99fd-4803-a440-404ed14cade1",
+                    "sourceId": "6cf20d9b-6a64-4c01-9d99-90da9fd96430"
+                }
+            ],
+            "description": "Pipeline complet : build, tests, déploiement",
+            "echeance": "2026-12-21T08:00:00",
+            "enfants": [
+                {
+                    "description": "Préparation puis compilation",
+                    "echeance": "",
+                    "enfants": [
+                        {
+                            "codeRetour": -1,
+                            "commande": "git pull --rebase",
+                            "description": "Met à jour le dépôt local",
+                            "dureeEcoulee": 0,
+                            "dureePrevue": 8,
+                            "echeance": "",
+                            "etat": "EN_ATTENTE",
+                            "id": "eae1866b-3fcf-4e11-9c63-d048871e26b9",
+                            "journal": [
+                            ],
+                            "parametres": {
+                            },
+                            "planification": {
+                                "dateDebut": "2026-12-18T08:27:43",
+                                "frequence": 0,
+                                "nbExecPrevues": 1,
+                                "nbExecutions": 0,
+                                "type": "PONCTUELLE"
+                            },
+                            "ressources": {
+                                "nombreCoeurs": 1,
+                                "nombreMachines": 1,
+                                "tempsMaximal": 1200
+                            },
+                            "titre": "Récupérer les sources",
+                            "type": "Tache"
+                        },
+                        {
+                            "codeRetour": -1,
+                            "commande": "cmake --build build",
+                            "description": "Compile en mode release",
+                            "dureeEcoulee": 0,
+                            "dureePrevue": 30,
+                            "echeance": "",
+                            "etat": "EN_ATTENTE",
+                            "id": "a7b0828e-6fcf-43d3-860b-dff902db111b",
+                            "journal": [
+                            ],
+                            "parametres": {
+                                "cible": "release",
+                                "jobs": "8"
+                            },
+                            "planification": {
+                                "dateDebut": "2026-12-18T08:27:43",
+                                "frequence": 0,
+                                "nbExecPrevues": 1,
+                                "nbExecutions": 0,
+                                "type": "PONCTUELLE"
+                            },
+                            "ressources": {
+                                "nombreCoeurs": 8,
+                                "nombreMachines": 2,
+                                "tempsMaximal": 600
+                            },
+                            "titre": "Compiler",
+                            "type": "Tache"
+                        },
+                        {
+                            "codeRetour": -1,
+                            "commande": "ld -o app *.o",
+                            "description": "Édition de liens",
+                            "dureeEcoulee": 0,
+                            "dureePrevue": 6,
+                            "echeance": "",
+                            "etat": "EN_ATTENTE",
+                            "id": "c125e86a-6bd6-49c0-b624-775ac97323f5",
+                            "journal": [
+                            ],
+                            "parametres": {
+                            },
+                            "planification": {
+                                "dateDebut": "2026-12-18T08:27:43",
+                                "frequence": 0,
+                                "nbExecPrevues": 1,
+                                "nbExecutions": 0,
+                                "type": "PONCTUELLE"
+                            },
+                            "ressources": {
+                                "nombreCoeurs": 1,
+                                "nombreMachines": 1,
+                                "tempsMaximal": 1200
+                            },
+                            "titre": "Lier",
+                            "type": "Tache"
+                        }
+                    ],
+                    "etat": "EN_ATTENTE",
+                    "id": "139ef070-43a1-4040-9a54-1d4cac60fe87",
+                    "planification": {
+                        "dateDebut": "2026-12-18T08:27:43",
+                        "frequence": 0,
+                        "nbExecPrevues": 1,
+                        "nbExecutions": 0,
+                        "type": "PONCTUELLE"
+                    },
+                    "titre": "Build",
+                    "type": "ChaineTaches"
+                },
+                {
+                    "dependances": [
+                        {
+                            "condition": "TERMINEE",
+                            "destinationId": "36f3a755-ecd7-449d-acd6-56340fd45316",
+                            "sourceId": "93238c04-d9f2-46de-aff7-568b0f1cd319"
+                        },
+                        {
+                            "condition": "TERMINEE",
+                            "destinationId": "36f3a755-ecd7-449d-acd6-56340fd45316",
+                            "sourceId": "72480f16-a9ed-4215-b100-563940797696"
+                        },
+                        {
+                            "condition": "TERMINEE",
+                            "destinationId": "36f3a755-ecd7-449d-acd6-56340fd45316",
+                            "sourceId": "08c7be8b-f802-48a7-a2e8-f9055f60fa45"
+                        }
+                    ],
+                    "description": "Tests exécutés en parallèle",
+                    "echeance": "",
+                    "enfants": [
+                        {
+                            "codeRetour": -1,
+                            "commande": "ctest -L unit",
+                            "description": "Tests rapides",
+                            "dureeEcoulee": 0,
+                            "dureePrevue": 20,
+                            "echeance": "",
+                            "etat": "EN_ATTENTE",
+                            "id": "93238c04-d9f2-46de-aff7-568b0f1cd319",
+                            "journal": [
+                            ],
+                            "parametres": {
+                            },
+                            "planification": {
+                                "dateDebut": "2026-12-18T08:27:43",
+                                "frequence": 0,
+                                "nbExecPrevues": 1,
+                                "nbExecutions": 0,
+                                "type": "PONCTUELLE"
+                            },
+                            "ressources": {
+                                "nombreCoeurs": 1,
+                                "nombreMachines": 1,
+                                "tempsMaximal": 1200
+                            },
+                            "titre": "Tests unitaires",
+                            "type": "Tache"
+                        },
+                        {
+                            "codeRetour": -1,
+                            "commande": "ctest -L integration",
+                            "description": "Tests avec base de données",
+                            "dureeEcoulee": 0,
+                            "dureePrevue": 35,
+                            "echeance": "",
+                            "etat": "EN_ATTENTE",
+                            "id": "72480f16-a9ed-4215-b100-563940797696",
+                            "journal": [
+                            ],
+                            "parametres": {
+                            },
+                            "planification": {
+                                "dateDebut": "2026-12-18T08:27:43",
+                                "frequence": 0,
+                                "nbExecPrevues": 1,
+                                "nbExecutions": 0,
+                                "type": "PONCTUELLE"
+                            },
+                            "ressources": {
+                                "nombreCoeurs": 1,
+                                "nombreMachines": 1,
+                                "tempsMaximal": 1200
+                            },
+                            "titre": "Tests d'intégration",
+                            "type": "Tache"
+                        },
+                        {
+                            "codeRetour": -1,
+                            "commande": "./bench --all",
+                            "description": "Mesure des temps de réponse",
+                            "dureeEcoulee": 0,
+                            "dureePrevue": 25,
+                            "echeance": "",
+                            "etat": "EN_ATTENTE",
+                            "id": "08c7be8b-f802-48a7-a2e8-f9055f60fa45",
+                            "journal": [
+                            ],
+                            "parametres": {
+                            },
+                            "planification": {
+                                "dateDebut": "2026-12-18T08:27:43",
+                                "frequence": 0,
+                                "nbExecPrevues": 1,
+                                "nbExecutions": 0,
+                                "type": "PONCTUELLE"
+                            },
+                            "ressources": {
+                                "nombreCoeurs": 1,
+                                "nombreMachines": 1,
+                                "tempsMaximal": 1200
+                            },
+                            "titre": "Tests de performance",
+                            "type": "Tache"
+                        },
+                        {
+                            "codeRetour": -1,
+                            "commande": "./rapport_tests.sh",
+                            "description": "Agrège les résultats",
+                            "dureeEcoulee": 0,
+                            "dureePrevue": 5,
+                            "echeance": "",
+                            "etat": "EN_ATTENTE",
+                            "id": "36f3a755-ecd7-449d-acd6-56340fd45316",
+                            "journal": [
+                            ],
+                            "parametres": {
+                            },
+                            "planification": {
+                                "dateDebut": "2026-12-18T08:27:43",
+                                "frequence": 0,
+                                "nbExecPrevues": 1,
+                                "nbExecutions": 0,
+                                "type": "PONCTUELLE"
+                            },
+                            "ressources": {
+                                "nombreCoeurs": 1,
+                                "nombreMachines": 1,
+                                "tempsMaximal": 1200
+                            },
+                            "titre": "Rapport de tests",
+                            "type": "Tache"
+                        }
+                    ],
+                    "etat": "EN_ATTENTE",
+                    "id": "6cf20d9b-6a64-4c01-9d99-90da9fd96430",
+                    "planification": {
+                        "dateDebut": "2026-12-18T08:27:43",
+                        "frequence": 0,
+                        "nbExecPrevues": 1,
+                        "nbExecutions": 0,
+                        "type": "PONCTUELLE"
+                    },
+                    "titre": "Tests",
+                    "type": "Workflow"
+                },
+                {
+                    "description": "Mise en production progressive",
+                    "echeance": "2026-12-21T08:00:00",
+                    "enfants": [
+                        {
+                            "codeRetour": -1,
+                            "commande": "./deploy.sh staging",
+                            "description": "Serveur de préproduction",
+                            "dureeEcoulee": 0,
+                            "dureePrevue": 15,
+                            "echeance": "",
+                            "etat": "EN_ATTENTE",
+                            "id": "85318d98-9667-4c76-886f-ffa5caf9aacb",
+                            "journal": [
+                            ],
+                            "parametres": {
+                                "serveur": "staging"
+                            },
+                            "planification": {
+                                "dateDebut": "2026-12-18T08:27:43",
+                                "frequence": 0,
+                                "nbExecPrevues": 1,
+                                "nbExecutions": 0,
+                                "type": "PONCTUELLE"
+                            },
+                            "ressources": {
+                                "nombreCoeurs": 1,
+                                "nombreMachines": 1,
+                                "tempsMaximal": 1200
+                            },
+                            "titre": "Déployer en préproduction",
+                            "type": "Tache"
+                        },
+                        {
+                            "codeRetour": -1,
+                            "commande": "./smoke_tests.sh",
+                            "description": "Tests de fumée",
+                            "dureeEcoulee": 0,
+                            "dureePrevue": 10,
+                            "echeance": "",
+                            "etat": "EN_ATTENTE",
+                            "id": "bc9d1b0b-dc07-4e93-964a-2f27707f5930",
+                            "journal": [
+                            ],
+                            "parametres": {
+                            },
+                            "planification": {
+                                "dateDebut": "2026-12-18T08:27:43",
+                                "frequence": 0,
+                                "nbExecPrevues": 1,
+                                "nbExecutions": 0,
+                                "type": "PONCTUELLE"
+                            },
+                            "ressources": {
+                                "nombreCoeurs": 1,
+                                "nombreMachines": 1,
+                                "tempsMaximal": 1200
+                            },
+                            "titre": "Vérification manuelle",
+                            "type": "Tache"
+                        },
+                        {
+                            "codeRetour": -1,
+                            "commande": "./deploy.sh prod",
+                            "description": "Serveur de production",
+                            "dureeEcoulee": 0,
+                            "dureePrevue": 15,
+                            "echeance": "",
+                            "etat": "EN_ATTENTE",
+                            "id": "f8649362-b860-43a1-b95e-917260227fb4",
+                            "journal": [
+                            ],
+                            "parametres": {
+                                "serveur": "production"
+                            },
+                            "planification": {
+                                "dateDebut": "2026-12-18T08:27:43",
+                                "frequence": 0,
+                                "nbExecPrevues": 1,
+                                "nbExecutions": 0,
+                                "type": "PONCTUELLE"
+                            },
+                            "ressources": {
+                                "nombreCoeurs": 1,
+                                "nombreMachines": 1,
+                                "tempsMaximal": 1200
+                            },
+                            "titre": "Déployer en production",
+                            "type": "Tache"
+                        }
+                    ],
+                    "etat": "EN_ATTENTE",
+                    "id": "1c5ea67f-4cac-47e4-9373-693da9cd2f33",
+                    "planification": {
+                        "dateDebut": "2026-12-18T08:27:43",
+                        "frequence": 0,
+                        "nbExecPrevues": 1,
+                        "nbExecutions": 0,
+                        "type": "PONCTUELLE"
+                    },
+                    "titre": "Déploiement",
+                    "type": "ChaineTaches"
+                },
+                {
+                    "codeRetour": -1,
+                    "commande": "doxygen Doxyfile",
+                    "description": "Indépendante du reste",
+                    "dureeEcoulee": 0,
+                    "dureePrevue": 25,
+                    "echeance": "",
+                    "etat": "EN_ATTENTE",
+                    "id": "237088fa-1144-4b09-90cc-fef99c930ffc",
+                    "journal": [
+                    ],
+                    "parametres": {
+                    },
+                    "planification": {
+                        "dateDebut": "2026-12-18T08:27:43",
+                        "frequence": 0,
+                        "nbExecPrevues": 1,
+                        "nbExecutions": 0,
+                        "type": "PONCTUELLE"
+                    },
+                    "ressources": {
+                        "nombreCoeurs": 1,
+                        "nombreMachines": 1,
+                        "tempsMaximal": 1200
+                    },
+                    "titre": "Documentation",
+                    "type": "Tache"
+                },
+                {
+                    "codeRetour": -1,
+                    "commande": "./notify.sh echec",
+                    "description": "Lancée seulement si les tests échouent",
+                    "dureeEcoulee": 0,
+                    "dureePrevue": 3,
+                    "echeance": "",
+                    "etat": "EN_ATTENTE",
+                    "id": "991212d4-99fd-4803-a440-404ed14cade1",
+                    "journal": [
+                    ],
+                    "parametres": {
+                    },
+                    "planification": {
+                        "dateDebut": "2026-12-18T08:27:43",
+                        "frequence": 0,
+                        "nbExecPrevues": 1,
+                        "nbExecutions": 0,
+                        "type": "PONCTUELLE"
+                    },
+                    "ressources": {
+                        "nombreCoeurs": 1,
+                        "nombreMachines": 1,
+                        "tempsMaximal": 1200
+                    },
+                    "titre": "Alerter l'équipe",
+                    "type": "Tache"
+                }
+            ],
+            "etat": "EN_ATTENTE",
+            "id": "2dbb3d60-e383-41da-a9d0-546f0a14aa45",
+            "planification": {
+                "dateDebut": "2026-12-18T08:27:43",
+                "frequence": 0,
+                "nbExecPrevues": 1,
+                "nbExecutions": 0,
+                "type": "PONCTUELLE"
+            },
+            "titre": "Livraison",
+            "type": "Workflow"
+        },
+        {
+            "description": "Exécutée chaque nuit à 23 h",
+            "echeance": "",
+            "enfants": [
+                {
+                    "codeRetour": -1,
+                    "commande": "systemctl stop app",
+                    "description": "Coupe l'application",
+                    "dureeEcoulee": 0,
+                    "dureePrevue": 5,
+                    "echeance": "",
+                    "etat": "EN_ATTENTE",
+                    "id": "725a485f-c1f4-471a-8a55-21f3af45e658",
+                    "journal": [
+                    ],
+                    "parametres": {
+                    },
+                    "planification": {
+                        "dateDebut": "2026-12-18T08:27:43",
+                        "frequence": 0,
+                        "nbExecPrevues": 1,
+                        "nbExecutions": 0,
+                        "type": "PONCTUELLE"
+                    },
+                    "ressources": {
+                        "nombreCoeurs": 1,
+                        "nombreMachines": 1,
+                        "tempsMaximal": 1200
+                    },
+                    "titre": "Arrêter les services",
+                    "type": "Tache"
+                },
+                {
+                    "dependances": [
+                        {
+                            "condition": "SUCCES",
+                            "destinationId": "f8e407de-1355-4b18-a11d-993d23bf98ec",
+                            "sourceId": "cf344cc0-e616-48eb-bed2-895e85a24c0a"
+                        }
+                    ],
+                    "description": "Sauvegardes en parallèle",
+                    "echeance": "",
+                    "enfants": [
+                        {
+                            "codeRetour": -1,
+                            "commande": "pg_dump app > app.sql",
+                            "description": "Base PostgreSQL",
+                            "dureeEcoulee": 0,
+                            "dureePrevue": 40,
+                            "echeance": "",
+                            "etat": "EN_ATTENTE",
+                            "id": "cf344cc0-e616-48eb-bed2-895e85a24c0a",
+                            "journal": [
+                            ],
+                            "parametres": {
+                            },
+                            "planification": {
+                                "dateDebut": "2026-12-18T08:27:43",
+                                "frequence": 0,
+                                "nbExecPrevues": 1,
+                                "nbExecutions": 0,
+                                "type": "PONCTUELLE"
+                            },
+                            "ressources": {
+                                "nombreCoeurs": 1,
+                                "nombreMachines": 1,
+                                "tempsMaximal": 1200
+                            },
+                            "titre": "Sauvegarder la base",
+                            "type": "Tache"
+                        },
+                        {
+                            "codeRetour": -1,
+                            "commande": "tar czf files.tgz /srv/files",
+                            "description": "Fichiers utilisateurs",
+                            "dureeEcoulee": 0,
+                            "dureePrevue": 50,
+                            "echeance": "",
+                            "etat": "EN_ATTENTE",
+                            "id": "9d1a466a-2b23-481b-9535-790d20a45a0a",
+                            "journal": [
+                            ],
+                            "parametres": {
+                            },
+                            "planification": {
+                                "dateDebut": "2026-12-18T08:27:43",
+                                "frequence": 0,
+                                "nbExecPrevues": 1,
+                                "nbExecutions": 0,
+                                "type": "PONCTUELLE"
+                            },
+                            "ressources": {
+                                "nombreCoeurs": 1,
+                                "nombreMachines": 1,
+                                "tempsMaximal": 1200
+                            },
+                            "titre": "Sauvegarder les fichiers",
+                            "type": "Tache"
+                        },
+                        {
+                            "codeRetour": -1,
+                            "commande": "pg_restore --list app.sql",
+                            "description": "Contrôle d'intégrité",
+                            "dureeEcoulee": 0,
+                            "dureePrevue": 10,
+                            "echeance": "",
+                            "etat": "EN_ATTENTE",
+                            "id": "f8e407de-1355-4b18-a11d-993d23bf98ec",
+                            "journal": [
+                            ],
+                            "parametres": {
+                            },
+                            "planification": {
+                                "dateDebut": "2026-12-18T08:27:43",
+                                "frequence": 0,
+                                "nbExecPrevues": 1,
+                                "nbExecutions": 0,
+                                "type": "PONCTUELLE"
+                            },
+                            "ressources": {
+                                "nombreCoeurs": 1,
+                                "nombreMachines": 1,
+                                "tempsMaximal": 1200
+                            },
+                            "titre": "Vérifier la sauvegarde",
+                            "type": "Tache"
+                        }
+                    ],
+                    "etat": "EN_ATTENTE",
+                    "id": "bd01f42e-8e4d-44a5-a41d-72ee1f64bae4",
+                    "planification": {
+                        "dateDebut": "2026-12-18T08:27:43",
+                        "frequence": 0,
+                        "nbExecPrevues": 1,
+                        "nbExecutions": 0,
+                        "type": "PONCTUELLE"
+                    },
+                    "titre": "Sauvegardes",
+                    "type": "Workflow"
+                },
+                {
+                    "codeRetour": -1,
+                    "commande": "rm -rf /tmp/build-*",
+                    "description": "Supprime les fichiers temporaires",
+                    "dureeEcoulee": 0,
+                    "dureePrevue": 10,
+                    "echeance": "",
+                    "etat": "EN_ATTENTE",
+                    "id": "1c66bb37-2380-422f-bbc7-5a6e16e30f0d",
+                    "journal": [
+                    ],
+                    "parametres": {
+                    },
+                    "planification": {
+                        "dateDebut": "2026-12-18T08:27:43",
+                        "frequence": 0,
+                        "nbExecPrevues": 1,
+                        "nbExecutions": 0,
+                        "type": "PONCTUELLE"
+                    },
+                    "ressources": {
+                        "nombreCoeurs": 1,
+                        "nombreMachines": 1,
+                        "tempsMaximal": 1200
+                    },
+                    "titre": "Nettoyer /tmp",
+                    "type": "Tache"
+                },
+                {
+                    "codeRetour": -1,
+                    "commande": "systemctl start app",
+                    "description": "Relance l'application",
+                    "dureeEcoulee": 0,
+                    "dureePrevue": 5,
+                    "echeance": "",
+                    "etat": "EN_ATTENTE",
+                    "id": "5cd1c5b0-67a9-47e0-9370-816e5d12792d",
+                    "journal": [
+                    ],
+                    "parametres": {
+                    },
+                    "planification": {
+                        "dateDebut": "2026-12-18T08:27:43",
+                        "frequence": 0,
+                        "nbExecPrevues": 1,
+                        "nbExecutions": 0,
+                        "type": "PONCTUELLE"
+                    },
+                    "ressources": {
+                        "nombreCoeurs": 1,
+                        "nombreMachines": 1,
+                        "tempsMaximal": 1200
+                    },
+                    "titre": "Redémarrer les services",
+                    "type": "Tache"
+                }
+            ],
+            "etat": "EN_ATTENTE",
+            "id": "09263ca4-5b84-4b85-bb66-e2cef11980b1",
+            "planification": {
+                "dateDebut": "2026-12-18T23:00:00",
+                "frequence": 86400,
+                "nbExecPrevues": 7,
+                "nbExecutions": 0,
+                "type": "RECURRENTE"
+            },
+            "titre": "Maintenance de nuit",
+            "type": "ChaineTaches"
+        },
+        {
+            "dependances": [
+                {
+                    "condition": "TERMINEE",
+                    "destinationId": "514773e8-2bf0-4983-a4e7-6afb6dbbdb17",
+                    "sourceId": "8a52011e-d448-4153-9bfa-b0fec1f72cfe"
+                },
+                {
+                    "condition": "TERMINEE",
+                    "destinationId": "514773e8-2bf0-4983-a4e7-6afb6dbbdb17",
+                    "sourceId": "7164baf0-5986-49cc-99b6-37580a808740"
+                },
+                {
+                    "condition": "SUCCES",
+                    "destinationId": "9f7a6550-92f2-4219-b210-76e9e4bea1b8",
+                    "sourceId": "514773e8-2bf0-4983-a4e7-6afb6dbbdb17"
+                },
+                {
+                    "condition": "ECHEC",
+                    "destinationId": "2552758f-330d-4f00-8871-fb305579302d",
+                    "sourceId": "514773e8-2bf0-4983-a4e7-6afb6dbbdb17"
+                }
+            ],
+            "description": "Extraction, transformation, chargement",
+            "echeance": "",
+            "enfants": [
+                {
+                    "description": "Extraction des ventes",
+                    "echeance": "",
+                    "enfants": [
+                        {
+                            "codeRetour": -1,
+                            "commande": "curl -O ventes.csv",
+                            "description": "Depuis le serveur FTP",
+                            "dureeEcoulee": 0,
+                            "dureePrevue": 12,
+                            "echeance": "",
+                            "etat": "EN_ATTENTE",
+                            "id": "7681d35b-b64f-497d-b150-db4ecdb42777",
+                            "journal": [
+                            ],
+                            "parametres": {
+                            },
+                            "planification": {
+                                "dateDebut": "2026-12-18T08:27:43",
+                                "frequence": 0,
+                                "nbExecPrevues": 1,
+                                "nbExecutions": 0,
+                                "type": "PONCTUELLE"
+                            },
+                            "ressources": {
+                                "nombreCoeurs": 1,
+                                "nombreMachines": 1,
+                                "tempsMaximal": 1200
+                            },
+                            "titre": "Télécharger ventes.csv",
+                            "type": "Tache"
+                        },
+                        {
+                            "codeRetour": -1,
+                            "commande": "python nettoyer.py ventes.csv",
+                            "description": "Supprime les doublons",
+                            "dureeEcoulee": 0,
+                            "dureePrevue": 8,
+                            "echeance": "",
+                            "etat": "EN_ATTENTE",
+                            "id": "5d086034-e660-4402-bd4e-946686f44885",
+                            "journal": [
+                            ],
+                            "parametres": {
+                            },
+                            "planification": {
+                                "dateDebut": "2026-12-18T08:27:43",
+                                "frequence": 0,
+                                "nbExecPrevues": 1,
+                                "nbExecutions": 0,
+                                "type": "PONCTUELLE"
+                            },
+                            "ressources": {
+                                "nombreCoeurs": 1,
+                                "nombreMachines": 1,
+                                "tempsMaximal": 1200
+                            },
+                            "titre": "Nettoyer ventes",
+                            "type": "Tache"
+                        }
+                    ],
+                    "etat": "EN_ATTENTE",
+                    "id": "8a52011e-d448-4153-9bfa-b0fec1f72cfe",
+                    "planification": {
+                        "dateDebut": "2026-12-18T08:27:43",
+                        "frequence": 0,
+                        "nbExecPrevues": 1,
+                        "nbExecutions": 0,
+                        "type": "PONCTUELLE"
+                    },
+                    "titre": "Source ventes",
+                    "type": "ChaineTaches"
+                },
+                {
+                    "description": "Extraction des clients",
+                    "echeance": "",
+                    "enfants": [
+                        {
+                            "codeRetour": -1,
+                            "commande": "mysqldump crm clients",
+                            "description": "Depuis le CRM",
+                            "dureeEcoulee": 0,
+                            "dureePrevue": 10,
+                            "echeance": "",
+                            "etat": "EN_ATTENTE",
+                            "id": "19b5cbcc-c31d-48cb-b0c0-91420c273e43",
+                            "journal": [
+                            ],
+                            "parametres": {
+                            },
+                            "planification": {
+                                "dateDebut": "2026-12-18T08:27:43",
+                                "frequence": 0,
+                                "nbExecPrevues": 1,
+                                "nbExecutions": 0,
+                                "type": "PONCTUELLE"
+                            },
+                            "ressources": {
+                                "nombreCoeurs": 1,
+                                "nombreMachines": 1,
+                                "tempsMaximal": 1200
+                            },
+                            "titre": "Exporter clients",
+                            "type": "Tache"
+                        },
+                        {
+                            "codeRetour": -1,
+                            "commande": "fail_anonymiser.sh",
+                            "description": "Commande commençant par « fail » : échec simulé",
+                            "dureeEcoulee": 0,
+                            "dureePrevue": 6,
+                            "echeance": "",
+                            "etat": "EN_ATTENTE",
+                            "id": "e9ec7936-69fe-47d8-823e-acd787df19f4",
+                            "journal": [
+                            ],
+                            "parametres": {
+                            },
+                            "planification": {
+                                "dateDebut": "2026-12-18T08:27:43",
+                                "frequence": 0,
+                                "nbExecPrevues": 1,
+                                "nbExecutions": 0,
+                                "type": "PONCTUELLE"
+                            },
+                            "ressources": {
+                                "nombreCoeurs": 1,
+                                "nombreMachines": 1,
+                                "tempsMaximal": 1200
+                            },
+                            "titre": "Anonymiser clients",
+                            "type": "Tache"
+                        }
+                    ],
+                    "etat": "EN_ATTENTE",
+                    "id": "7164baf0-5986-49cc-99b6-37580a808740",
+                    "planification": {
+                        "dateDebut": "2026-12-18T08:27:43",
+                        "frequence": 0,
+                        "nbExecPrevues": 1,
+                        "nbExecutions": 0,
+                        "type": "PONCTUELLE"
+                    },
+                    "titre": "Source clients",
+                    "type": "ChaineTaches"
+                },
+                {
+                    "codeRetour": -1,
+                    "commande": "python fusion.py",
+                    "description": "Attend que les deux sources soient terminées",
+                    "dureeEcoulee": 0,
+                    "dureePrevue": 15,
+                    "echeance": "",
+                    "etat": "EN_ATTENTE",
+                    "id": "514773e8-2bf0-4983-a4e7-6afb6dbbdb17",
+                    "journal": [
+                    ],
+                    "parametres": {
+                    },
+                    "planification": {
+                        "dateDebut": "2026-12-18T08:27:43",
+                        "frequence": 0,
+                        "nbExecPrevues": 1,
+                        "nbExecutions": 0,
+                        "type": "PONCTUELLE"
+                    },
+                    "ressources": {
+                        "nombreCoeurs": 1,
+                        "nombreMachines": 1,
+                        "tempsMaximal": 1200
+                    },
+                    "titre": "Fusionner",
+                    "type": "Tache"
+                },
+                {
+                    "codeRetour": -1,
+                    "commande": "psql -f charger.sql",
+                    "description": "Seulement si la fusion réussit",
+                    "dureeEcoulee": 0,
+                    "dureePrevue": 20,
+                    "echeance": "",
+                    "etat": "EN_ATTENTE",
+                    "id": "9f7a6550-92f2-4219-b210-76e9e4bea1b8",
+                    "journal": [
+                    ],
+                    "parametres": {
+                    },
+                    "planification": {
+                        "dateDebut": "2026-12-18T08:27:43",
+                        "frequence": 0,
+                        "nbExecPrevues": 1,
+                        "nbExecutions": 0,
+                        "type": "PONCTUELLE"
+                    },
+                    "ressources": {
+                        "nombreCoeurs": 1,
+                        "nombreMachines": 1,
+                        "tempsMaximal": 1200
+                    },
+                    "titre": "Charger l'entrepôt",
+                    "type": "Tache"
+                },
+                {
+                    "codeRetour": -1,
+                    "commande": "python fusion.py --sans-clients",
+                    "description": "Seulement si la fusion échoue",
+                    "dureeEcoulee": 0,
+                    "dureePrevue": 10,
+                    "echeance": "",
+                    "etat": "EN_ATTENTE",
+                    "id": "2552758f-330d-4f00-8871-fb305579302d",
+                    "journal": [
+                    ],
+                    "parametres": {
+                    },
+                    "planification": {
+                        "dateDebut": "2026-12-18T08:27:43",
+                        "frequence": 0,
+                        "nbExecPrevues": 1,
+                        "nbExecutions": 0,
+                        "type": "PONCTUELLE"
+                    },
+                    "ressources": {
+                        "nombreCoeurs": 1,
+                        "nombreMachines": 1,
+                        "tempsMaximal": 1200
+                    },
+                    "titre": "Rejouer en mode dégradé",
+                    "type": "Tache"
+                }
+            ],
+            "etat": "EN_ATTENTE",
+            "id": "e29a918a-1cb6-4885-986e-023010bf6ed1",
+            "planification": {
+                "dateDebut": "2026-12-18T08:27:43",
+                "frequence": 0,
+                "nbExecPrevues": 1,
+                "nbExecutions": 0,
+                "type": "PONCTUELLE"
+            },
+            "titre": "Traitement des données",
+            "type": "Workflow"
+        },
+        {
+            "description": "Mise à jour planifiée samedi",
+            "echeance": "2026-12-19T08:00:00",
+            "enfants": [
+                {
+                    "codeRetour": -1,
+                    "commande": "./annonce.sh",
+                    "description": "Message de maintenance",
+                    "dureeEcoulee": 0,
+                    "dureePrevue": 3,
+                    "echeance": "",
+                    "etat": "EN_ATTENTE",
+                    "id": "25f21946-049c-4724-b914-8f1a4e27d661",
+                    "journal": [
+                    ],
+                    "parametres": {
+                    },
+                    "planification": {
+                        "dateDebut": "2026-12-18T08:27:43",
+                        "frequence": 0,
+                        "nbExecPrevues": 1,
+                        "nbExecutions": 0,
+                        "type": "PONCTUELLE"
+                    },
+                    "ressources": {
+                        "nombreCoeurs": 1,
+                        "nombreMachines": 1,
+                        "tempsMaximal": 1200
+                    },
+                    "titre": "Prévenir les utilisateurs",
+                    "type": "Tache"
+                },
+                {
+                    "dependances": [
+                        {
+                            "condition": "TERMINEE",
+                            "destinationId": "65a772e0-2f7c-4f20-ab0c-e863b9030760",
+                            "sourceId": "c0b43c3a-f543-45cc-8f0d-45527823aa0a"
+                        },
+                        {
+                            "condition": "SUCCES",
+                            "destinationId": "65a772e0-2f7c-4f20-ab0c-e863b9030760",
+                            "sourceId": "2733f876-67a7-4704-8080-967b7f4e0da0"
+                        }
+                    ],
+                    "description": "Paquets système et applicatifs",
+                    "echeance": "",
+                    "enfants": [
+                        {
+                            "codeRetour": -1,
+                            "commande": "apt-get upgrade -y",
+                            "description": "Paquets système",
+                            "dureeEcoulee": 0,
+                            "dureePrevue": 60,
+                            "echeance": "",
+                            "etat": "EN_ATTENTE",
+                            "id": "c0b43c3a-f543-45cc-8f0d-45527823aa0a",
+                            "journal": [
+                            ],
+                            "parametres": {
+                            },
+                            "planification": {
+                                "dateDebut": "2026-12-18T08:27:43",
+                                "frequence": 0,
+                                "nbExecPrevues": 1,
+                                "nbExecutions": 0,
+                                "type": "PONCTUELLE"
+                            },
+                            "ressources": {
+                                "nombreCoeurs": 1,
+                                "nombreMachines": 1,
+                                "tempsMaximal": 1200
+                            },
+                            "titre": "apt upgrade",
+                            "type": "Tache"
+                        },
+                        {
+                            "description": "Dépendances puis migration",
+                            "echeance": "",
+                            "enfants": [
+                                {
+                                    "codeRetour": -1,
+                                    "commande": "npm ci",
+                                    "description": "",
+                                    "dureeEcoulee": 0,
+                                    "dureePrevue": 30,
+                                    "echeance": "",
+                                    "etat": "EN_ATTENTE",
+                                    "id": "655d0cb4-dafb-42a0-beaa-6f3c2c1fe5d3",
+                                    "journal": [
+                                    ],
+                                    "parametres": {
+                                    },
+                                    "planification": {
+                                        "dateDebut": "2026-12-18T08:27:43",
+                                        "frequence": 0,
+                                        "nbExecPrevues": 1,
+                                        "nbExecutions": 0,
+                                        "type": "PONCTUELLE"
+                                    },
+                                    "ressources": {
+                                        "nombreCoeurs": 1,
+                                        "nombreMachines": 1,
+                                        "tempsMaximal": 1200
+                                    },
+                                    "titre": "Mettre à jour les dépendances",
+                                    "type": "Tache"
+                                },
+                                {
+                                    "codeRetour": -1,
+                                    "commande": "./migrate.sh",
+                                    "description": "",
+                                    "dureeEcoulee": 0,
+                                    "dureePrevue": 15,
+                                    "echeance": "",
+                                    "etat": "EN_ATTENTE",
+                                    "id": "90933125-587b-4872-a621-49e12edf202e",
+                                    "journal": [
+                                    ],
+                                    "parametres": {
+                                    },
+                                    "planification": {
+                                        "dateDebut": "2026-12-18T08:27:43",
+                                        "frequence": 0,
+                                        "nbExecPrevues": 1,
+                                        "nbExecutions": 0,
+                                        "type": "PONCTUELLE"
+                                    },
+                                    "ressources": {
+                                        "nombreCoeurs": 1,
+                                        "nombreMachines": 1,
+                                        "tempsMaximal": 1200
+                                    },
+                                    "titre": "Migrer la base",
+                                    "type": "Tache"
+                                }
+                            ],
+                            "etat": "EN_ATTENTE",
+                            "id": "2733f876-67a7-4704-8080-967b7f4e0da0",
+                            "planification": {
+                                "dateDebut": "2026-12-18T08:27:43",
+                                "frequence": 0,
+                                "nbExecPrevues": 1,
+                                "nbExecutions": 0,
+                                "type": "PONCTUELLE"
+                            },
+                            "titre": "Mise à jour applicative",
+                            "type": "ChaineTaches"
+                        },
+                        {
+                            "codeRetour": -1,
+                            "commande": "reboot",
+                            "description": "Après toutes les mises à jour",
+                            "dureeEcoulee": 0,
+                            "dureePrevue": 20,
+                            "echeance": "",
+                            "etat": "EN_ATTENTE",
+                            "id": "65a772e0-2f7c-4f20-ab0c-e863b9030760",
+                            "journal": [
+                            ],
+                            "parametres": {
+                            },
+                            "planification": {
+                                "dateDebut": "2026-12-18T08:27:43",
+                                "frequence": 0,
+                                "nbExecPrevues": 1,
+                                "nbExecutions": 0,
+                                "type": "PONCTUELLE"
+                            },
+                            "ressources": {
+                                "nombreCoeurs": 1,
+                                "nombreMachines": 1,
+                                "tempsMaximal": 1200
+                            },
+                            "titre": "Redémarrer",
+                            "type": "Tache"
+                        }
+                    ],
+                    "etat": "EN_ATTENTE",
+                    "id": "9209cb6e-308e-490d-ba6a-a4855b6adff1",
+                    "planification": {
+                        "dateDebut": "2026-12-18T08:27:43",
+                        "frequence": 0,
+                        "nbExecPrevues": 1,
+                        "nbExecutions": 0,
+                        "type": "PONCTUELLE"
+                    },
+                    "titre": "Mises à jour",
+                    "type": "Workflow"
+                },
+                {
+                    "codeRetour": -1,
+                    "commande": "./healthcheck.sh",
+                    "description": "",
+                    "dureeEcoulee": 0,
+                    "dureePrevue": 5,
+                    "echeance": "",
+                    "etat": "EN_ATTENTE",
+                    "id": "12921a02-9934-4156-9065-793ced6a9025",
+                    "journal": [
+                    ],
+                    "parametres": {
+                    },
+                    "planification": {
+                        "dateDebut": "2026-12-18T08:27:43",
+                        "frequence": 0,
+                        "nbExecPrevues": 1,
+                        "nbExecutions": 0,
+                        "type": "PONCTUELLE"
+                    },
+                    "ressources": {
+                        "nombreCoeurs": 1,
+                        "nombreMachines": 1,
+                        "tempsMaximal": 1200
+                    },
+                    "titre": "Contrôle post-mise à jour",
+                    "type": "Tache"
+                }
+            ],
+            "etat": "EN_ATTENTE",
+            "id": "02c9b4c5-b6c0-4ef7-9178-0b0f93b08e5a",
+            "planification": {
+                "dateDebut": "2026-12-19T06:00:00",
+                "frequence": 0,
+                "nbExecPrevues": 1,
+                "nbExecutions": 0,
+                "type": "PONCTUELLE"
+            },
+            "titre": "Mise à jour du serveur",
+            "type": "ChaineTaches"
+        },
+        {
+            "dependances": [
+                {
+                    "condition": "SUCCES",
+                    "destinationId": "6f084fdd-840e-4c7b-8582-dc8219c894aa",
+                    "sourceId": "e27a3670-e3f5-470c-9f29-49b26bad59a2"
+                },
+                {
+                    "condition": "SUCCES",
+                    "destinationId": "6f084fdd-840e-4c7b-8582-dc8219c894aa",
+                    "sourceId": "236c4992-a86d-418a-ba14-df5079e8bfda"
+                },
+                {
+                    "condition": "SUCCES",
+                    "destinationId": "e995ea22-f310-4d55-9dcc-fe30538d4f91",
+                    "sourceId": "6f084fdd-840e-4c7b-8582-dc8219c894aa"
+                }
+            ],
+            "description": "Rapport d'activité de décembre",
+            "echeance": "2026-12-31T17:00:00",
+            "enfants": [
+                {
+                    "description": "",
+                    "echeance": "",
+                    "enfants": [
+                        {
+                            "codeRetour": -1,
+                            "commande": "python extraire.py",
+                            "description": "",
+                            "dureeEcoulee": 0,
+                            "dureePrevue": 10,
+                            "echeance": "",
+                            "etat": "EN_ATTENTE",
+                            "id": "d00daa06-cbdf-4641-884c-b3ea136ce7b8",
+                            "journal": [
+                            ],
+                            "parametres": {
+                            },
+                            "planification": {
+                                "dateDebut": "2026-12-18T08:27:43",
+                                "frequence": 0,
+                                "nbExecPrevues": 1,
+                                "nbExecutions": 0,
+                                "type": "PONCTUELLE"
+                            },
+                            "ressources": {
+                                "nombreCoeurs": 1,
+                                "nombreMachines": 1,
+                                "tempsMaximal": 1200
+                            },
+                            "titre": "Extraire les chiffres",
+                            "type": "Tache"
+                        },
+                        {
+                            "codeRetour": -1,
+                            "commande": "python tracer.py",
+                            "description": "",
+                            "dureeEcoulee": 0,
+                            "dureePrevue": 12,
+                            "echeance": "",
+                            "etat": "EN_ATTENTE",
+                            "id": "2d5c81c7-b0c0-40a9-a526-a17726c351f8",
+                            "journal": [
+                            ],
+                            "parametres": {
+                            },
+                            "planification": {
+                                "dateDebut": "2026-12-18T08:27:43",
+                                "frequence": 0,
+                                "nbExecPrevues": 1,
+                                "nbExecutions": 0,
+                                "type": "PONCTUELLE"
+                            },
+                            "ressources": {
+                                "nombreCoeurs": 1,
+                                "nombreMachines": 1,
+                                "tempsMaximal": 1200
+                            },
+                            "titre": "Tracer les graphiques",
+                            "type": "Tache"
+                        }
+                    ],
+                    "etat": "EN_ATTENTE",
+                    "id": "e27a3670-e3f5-470c-9f29-49b26bad59a2",
+                    "planification": {
+                        "dateDebut": "2026-12-18T08:27:43",
+                        "frequence": 0,
+                        "nbExecPrevues": 1,
+                        "nbExecutions": 0,
+                        "type": "PONCTUELLE"
+                    },
+                    "titre": "Graphiques",
+                    "type": "ChaineTaches"
+                },
+                {
+                    "description": "",
+                    "echeance": "",
+                    "enfants": [
+                        {
+                            "codeRetour": -1,
+                            "commande": "pandoc synthese.md",
+                            "description": "",
+                            "dureeEcoulee": 0,
+                            "dureePrevue": 20,
+                            "echeance": "",
+                            "etat": "EN_ATTENTE",
+                            "id": "565b912c-0bd1-4bd3-801a-1a76d0523e4a",
+                            "journal": [
+                            ],
+                            "parametres": {
+                            },
+                            "planification": {
+                                "dateDebut": "2026-12-18T08:27:43",
+                                "frequence": 0,
+                                "nbExecPrevues": 1,
+                                "nbExecutions": 0,
+                                "type": "PONCTUELLE"
+                            },
+                            "ressources": {
+                                "nombreCoeurs": 1,
+                                "nombreMachines": 1,
+                                "tempsMaximal": 1200
+                            },
+                            "titre": "Rédiger la synthèse",
+                            "type": "Tache"
+                        },
+                        {
+                            "codeRetour": -1,
+                            "commande": "aspell check synthese.md",
+                            "description": "",
+                            "dureeEcoulee": 0,
+                            "dureePrevue": 8,
+                            "echeance": "",
+                            "etat": "EN_ATTENTE",
+                            "id": "c62c4408-34c2-4797-9b5e-edaeaacabc4a",
+                            "journal": [
+                            ],
+                            "parametres": {
+                            },
+                            "planification": {
+                                "dateDebut": "2026-12-18T08:27:43",
+                                "frequence": 0,
+                                "nbExecPrevues": 1,
+                                "nbExecutions": 0,
+                                "type": "PONCTUELLE"
+                            },
+                            "ressources": {
+                                "nombreCoeurs": 1,
+                                "nombreMachines": 1,
+                                "tempsMaximal": 1200
+                            },
+                            "titre": "Relire",
+                            "type": "Tache"
+                        }
+                    ],
+                    "etat": "EN_ATTENTE",
+                    "id": "236c4992-a86d-418a-ba14-df5079e8bfda",
+                    "planification": {
+                        "dateDebut": "2026-12-18T08:27:43",
+                        "frequence": 0,
+                        "nbExecPrevues": 1,
+                        "nbExecutions": 0,
+                        "type": "PONCTUELLE"
+                    },
+                    "titre": "Texte",
+                    "type": "ChaineTaches"
+                },
+                {
+                    "codeRetour": -1,
+                    "commande": "pandoc rapport.md -o rapport.pdf",
+                    "description": "",
+                    "dureeEcoulee": 0,
+                    "dureePrevue": 10,
+                    "echeance": "",
+                    "etat": "EN_ATTENTE",
+                    "id": "6f084fdd-840e-4c7b-8582-dc8219c894aa",
+                    "journal": [
+                    ],
+                    "parametres": {
+                    },
+                    "planification": {
+                        "dateDebut": "2026-12-18T08:27:43",
+                        "frequence": 0,
+                        "nbExecPrevues": 1,
+                        "nbExecutions": 0,
+                        "type": "PONCTUELLE"
+                    },
+                    "ressources": {
+                        "nombreCoeurs": 1,
+                        "nombreMachines": 1,
+                        "tempsMaximal": 1200
+                    },
+                    "titre": "Assembler le PDF",
+                    "type": "Tache"
+                },
+                {
+                    "codeRetour": -1,
+                    "commande": "mail -s Rapport direction",
+                    "description": "",
+                    "dureeEcoulee": 0,
+                    "dureePrevue": 2,
+                    "echeance": "",
+                    "etat": "EN_ATTENTE",
+                    "id": "e995ea22-f310-4d55-9dcc-fe30538d4f91",
+                    "journal": [
+                    ],
+                    "parametres": {
+                        "destinataire": "direction"
+                    },
+                    "planification": {
+                        "dateDebut": "2026-12-18T08:27:43",
+                        "frequence": 0,
+                        "nbExecPrevues": 1,
+                        "nbExecutions": 0,
+                        "type": "PONCTUELLE"
+                    },
+                    "ressources": {
+                        "nombreCoeurs": 1,
+                        "nombreMachines": 1,
+                        "tempsMaximal": 1200
+                    },
+                    "titre": "Envoyer par mail",
+                    "type": "Tache"
+                }
+            ],
+            "etat": "EN_ATTENTE",
+            "id": "a2b8239b-52ac-4cc0-a64a-7eb8de4403c0",
+            "planification": {
+                "dateDebut": "2026-12-18T08:27:43",
+                "frequence": 0,
+                "nbExecPrevues": 1,
+                "nbExecutions": 0,
+                "type": "PONCTUELLE"
+            },
+            "titre": "Rapport mensuel",
+            "type": "Workflow"
+        },
+        {
+            "description": "Création des accès",
+            "echeance": "2026-12-21T09:00:00",
+            "enfants": [
+                {
+                    "codeRetour": -1,
+                    "commande": "useradd -m nouveau",
+                    "description": "",
+                    "dureeEcoulee": 0,
+                    "dureePrevue": 4,
+                    "echeance": "",
+                    "etat": "EN_ATTENTE",
+                    "id": "e4152d19-2384-4c64-8be2-c7b4a0d8cea5",
+                    "journal": [
+                    ],
+                    "parametres": {
+                    },
+                    "planification": {
+                        "dateDebut": "2026-12-18T08:27:43",
+                        "frequence": 0,
+                        "nbExecPrevues": 1,
+                        "nbExecutions": 0,
+                        "type": "PONCTUELLE"
+                    },
+                    "ressources": {
+                        "nombreCoeurs": 1,
+                        "nombreMachines": 1,
+                        "tempsMaximal": 1200
+                    },
+                    "titre": "Créer le compte",
+                    "type": "Tache"
+                },
+                {
+                    "codeRetour": -1,
+                    "commande": "usermod -aG dev nouveau",
+                    "description": "",
+                    "dureeEcoulee": 0,
+                    "dureePrevue": 3,
+                    "echeance": "",
+                    "etat": "EN_ATTENTE",
+                    "id": "07101d10-039f-42fc-ac32-398910b13467",
+                    "journal": [
+                    ],
+                    "parametres": {
+                    },
+                    "planification": {
+                        "dateDebut": "2026-12-18T08:27:43",
+                        "frequence": 0,
+                        "nbExecPrevues": 1,
+                        "nbExecutions": 0,
+                        "type": "PONCTUELLE"
+                    },
+                    "ressources": {
+                        "nombreCoeurs": 1,
+                        "nombreMachines": 1,
+                        "tempsMaximal": 1200
+                    },
+                    "titre": "Attribuer les droits",
+                    "type": "Tache"
+                },
+                {
+                    "codeRetour": -1,
+                    "commande": "./mail_create.sh nouveau",
+                    "description": "",
+                    "dureeEcoulee": 0,
+                    "dureePrevue": 5,
+                    "echeance": "",
+                    "etat": "EN_ATTENTE",
+                    "id": "2d2b4d71-e761-4496-b44c-88f1bcb93fc3",
+                    "journal": [
+                    ],
+                    "parametres": {
+                    },
+                    "planification": {
+                        "dateDebut": "2026-12-18T08:27:43",
+                        "frequence": 0,
+                        "nbExecPrevues": 1,
+                        "nbExecutions": 0,
+                        "type": "PONCTUELLE"
+                    },
+                    "ressources": {
+                        "nombreCoeurs": 1,
+                        "nombreMachines": 1,
+                        "tempsMaximal": 1200
+                    },
+                    "titre": "Créer la boîte mail",
+                    "type": "Tache"
+                },
+                {
+                    "codeRetour": -1,
+                    "commande": "./envoyer_mdp.sh",
+                    "description": "",
+                    "dureeEcoulee": 0,
+                    "dureePrevue": 2,
+                    "echeance": "",
+                    "etat": "EN_ATTENTE",
+                    "id": "573d0583-595e-4bd5-b86b-c04c6a8b31ee",
+                    "journal": [
+                    ],
+                    "parametres": {
+                    },
+                    "planification": {
+                        "dateDebut": "2026-12-18T08:27:43",
+                        "frequence": 0,
+                        "nbExecPrevues": 1,
+                        "nbExecutions": 0,
+                        "type": "PONCTUELLE"
+                    },
+                    "ressources": {
+                        "nombreCoeurs": 1,
+                        "nombreMachines": 1,
+                        "tempsMaximal": 1200
+                    },
+                    "titre": "Envoyer le mot de passe",
+                    "type": "Tache"
+                }
+            ],
+            "etat": "EN_ATTENTE",
+            "id": "882904b0-5460-4103-9222-d0d3e6e95d7a",
+            "planification": {
+                "dateDebut": "2026-12-18T08:27:43",
+                "frequence": 0,
+                "nbExecPrevues": 1,
+                "nbExecutions": 0,
+                "type": "PONCTUELLE"
+            },
+            "titre": "Arrivée d'un employé",
+            "type": "ChaineTaches"
+        },
+        {
+            "codeRetour": -1,
+            "commande": "pandoc rapport.md -o rapport.pdf",
+            "description": "Échéance dépassée : apparaît dans le filtre « en retard »",
+            "dureeEcoulee": 0,
+            "dureePrevue": 35,
+            "echeance": "2026-12-15T18:00:00",
+            "etat": "EN_ATTENTE",
+            "id": "1e0dd007-0aae-42c0-8e62-7ce60678b82a",
+            "journal": [
+            ],
+            "parametres": {
+            },
+            "planification": {
+                "dateDebut": "2026-12-18T08:27:43",
+                "frequence": 0,
+                "nbExecPrevues": 1,
+                "nbExecutions": 0,
+                "type": "PONCTUELLE"
+            },
+            "ressources": {
+                "nombreCoeurs": 1,
+                "nombreMachines": 1,
+                "tempsMaximal": 1200
+            },
+            "titre": "Rapport de projet",
+            "type": "Tache"
+        },
+        {
+            "codeRetour": -1,
+            "commande": "certbot renew",
+            "description": "Échéance dépassée",
+            "dureeEcoulee": 0,
+            "dureePrevue": 20,
+            "echeance": "2026-12-10T00:00:00",
+            "etat": "EN_ATTENTE",
+            "id": "557c08ae-39da-4dc4-bc95-3951d1855a82",
+            "journal": [
+            ],
+            "parametres": {
+            },
+            "planification": {
+                "dateDebut": "2026-12-18T08:27:43",
+                "frequence": 0,
+                "nbExecPrevues": 1,
+                "nbExecutions": 0,
+                "type": "PONCTUELLE"
+            },
+            "ressources": {
+                "nombreCoeurs": 1,
+                "nombreMachines": 1,
+                "tempsMaximal": 1200
+            },
+            "titre": "Renouveler le certificat SSL",
+            "type": "Tache"
+        },
+        {
+            "codeRetour": -1,
+            "commande": "df -h",
+            "description": "Récurrente toutes les 5 minutes, 12 fois",
+            "dureeEcoulee": 0,
+            "dureePrevue": 4,
+            "echeance": "",
+            "etat": "EN_ATTENTE",
+            "id": "bb40b131-0636-480d-99bf-315ea4cfc1f9",
+            "journal": [
+            ],
+            "parametres": {
+            },
+            "planification": {
+                "dateDebut": "2026-12-18T08:00:00",
+                "frequence": 300,
+                "nbExecPrevues": 12,
+                "nbExecutions": 0,
+                "type": "RECURRENTE"
+            },
+            "ressources": {
+                "nombreCoeurs": 1,
+                "nombreMachines": 1,
+                "tempsMaximal": 1200
+            },
+            "titre": "Surveiller le disque",
+            "type": "Tache"
+        },
+        {
+            "codeRetour": -1,
+            "commande": "apt list --upgradable",
+            "description": "Récurrente toutes les heures, 24 fois",
+            "dureeEcoulee": 0,
+            "dureePrevue": 6,
+            "echeance": "",
+            "etat": "EN_ATTENTE",
+            "id": "d0403e44-e0de-4b2c-98e6-eb616460302e",
+            "journal": [
+            ],
+            "parametres": {
+            },
+            "planification": {
+                "dateDebut": "2026-12-18T08:00:00",
+                "frequence": 3600,
+                "nbExecPrevues": 24,
+                "nbExecutions": 0,
+                "type": "RECURRENTE"
+            },
+            "ressources": {
+                "nombreCoeurs": 1,
+                "nombreMachines": 1,
+                "tempsMaximal": 1200
+            },
+            "titre": "Vérifier les mises à jour",
+            "type": "Tache"
+        },
+        {
+            "codeRetour": -1,
+            "commande": "./simulation_meteo",
+            "description": "Durée prévue 900 s mais temps maximal 120 s : échoue (code 124)",
+            "dureeEcoulee": 0,
+            "dureePrevue": 900,
+            "echeance": "",
+            "etat": "EN_ATTENTE",
+            "id": "e1892c59-a425-41bb-9133-efaeb7f4c47f",
+            "journal": [
+            ],
+            "parametres": {
+                "maillage": "fin"
+            },
+            "planification": {
+                "dateDebut": "2026-12-18T08:27:43",
+                "frequence": 0,
+                "nbExecPrevues": 1,
+                "nbExecutions": 0,
+                "type": "PONCTUELLE"
+            },
+            "ressources": {
+                "nombreCoeurs": 64,
+                "nombreMachines": 8,
+                "tempsMaximal": 120
+            },
+            "titre": "Calcul trop long",
+            "type": "Tache"
+        },
+        {
+            "codeRetour": -1,
+            "commande": "false",
+            "description": "Commande « false » : échec simulé (code 1)",
+            "dureeEcoulee": 0,
+            "dureePrevue": 5,
+            "echeance": "",
+            "etat": "EN_ATTENTE",
+            "id": "24d5efd3-0a53-4255-93c9-fb66dbf0918e",
+            "journal": [
+            ],
+            "parametres": {
+            },
+            "planification": {
+                "dateDebut": "2026-12-18T08:27:43",
+                "frequence": 0,
+                "nbExecPrevues": 1,
+                "nbExecutions": 0,
+                "type": "PONCTUELLE"
+            },
+            "ressources": {
+                "nombreCoeurs": 1,
+                "nombreMachines": 1,
+                "tempsMaximal": 1200
+            },
+            "titre": "Script cassé",
+            "type": "Tache"
+        },
+        {
+            "codeRetour": -1,
+            "commande": "./newsletter.sh",
+            "description": "Ponctuelle, prévue lundi à 10 h",
+            "dureeEcoulee": 0,
+            "dureePrevue": 8,
+            "echeance": "2026-12-21T12:00:00",
+            "etat": "EN_ATTENTE",
+            "id": "bc1f2ed6-4494-4bac-8440-21c07bb28e4b",
+            "journal": [
+            ],
+            "parametres": {
+            },
+            "planification": {
+                "dateDebut": "2026-12-21T10:00:00",
+                "frequence": 0,
+                "nbExecPrevues": 1,
+                "nbExecutions": 0,
+                "type": "PONCTUELLE"
+            },
+            "ressources": {
+                "nombreCoeurs": 1,
+                "nombreMachines": 1,
+                "tempsMaximal": 1200
+            },
+            "titre": "Envoyer la newsletter",
+            "type": "Tache"
+        },
+        {
+            "codeRetour": -1,
+            "commande": "python train.py",
+            "description": "Gros calcul sur 4 machines",
+            "dureeEcoulee": 0,
+            "dureePrevue": 120,
+            "echeance": "",
+            "etat": "EN_ATTENTE",
+            "id": "4dcc525c-6b1c-4549-94d7-7e2affed81bc",
+            "journal": [
+            ],
+            "parametres": {
+                "epochs": "50",
+                "lr": "0.001"
+            },
+            "planification": {
+                "dateDebut": "2026-12-18T08:27:43",
+                "frequence": 0,
+                "nbExecPrevues": 1,
+                "nbExecutions": 0,
+                "type": "PONCTUELLE"
+            },
+            "ressources": {
+                "nombreCoeurs": 32,
+                "nombreMachines": 4,
+                "tempsMaximal": 3600
+            },
+            "titre": "Entraîner le modèle",
+            "type": "Tache"
+        },
+        {
+            "codeRetour": -1,
+            "commande": "gzip /var/log/*.log",
+            "description": "Tâche simple",
+            "dureeEcoulee": 0,
+            "dureePrevue": 15,
+            "echeance": "",
+            "etat": "EN_ATTENTE",
+            "id": "b1e042ba-d348-4694-aeb8-5c39725e58b0",
+            "journal": [
+            ],
+            "parametres": {
+            },
+            "planification": {
+                "dateDebut": "2026-12-18T08:27:43",
+                "frequence": 0,
+                "nbExecPrevues": 1,
+                "nbExecutions": 0,
+                "type": "PONCTUELLE"
+            },
+            "ressources": {
+                "nombreCoeurs": 1,
+                "nombreMachines": 1,
+                "tempsMaximal": 1200
+            },
+            "titre": "Compresser les journaux",
+            "type": "Tache"
+        },
+        {
+            "codeRetour": -1,
+            "commande": "./reindex.sh",
+            "description": "Reconstruit l'index",
+            "dureeEcoulee": 0,
+            "dureePrevue": 45,
+            "echeance": "",
+            "etat": "EN_ATTENTE",
+            "id": "9b805251-fda9-488d-a08d-bc38e2f7b847",
+            "journal": [
+            ],
+            "parametres": {
+            },
+            "planification": {
+                "dateDebut": "2026-12-18T08:27:43",
+                "frequence": 0,
+                "nbExecPrevues": 1,
+                "nbExecutions": 0,
+                "type": "PONCTUELLE"
+            },
+            "ressources": {
+                "nombreCoeurs": 1,
+                "nombreMachines": 1,
+                "tempsMaximal": 1200
+            },
+            "titre": "Indexer la recherche",
+            "type": "Tache"
+        },
+        {
+            "codeRetour": -1,
+            "commande": "tar czf 2025.tgz archives/2025",
+            "description": "Ponctuelle le 31/12",
+            "dureeEcoulee": 0,
+            "dureePrevue": 60,
+            "echeance": "2027-01-05T00:00:00",
+            "etat": "EN_ATTENTE",
+            "id": "0ea16888-44b8-4165-ba6a-7fcc823698e3",
+            "journal": [
+            ],
+            "parametres": {
+            },
+            "planification": {
+                "dateDebut": "2026-12-31T22:00:00",
+                "frequence": 0,
+                "nbExecPrevues": 1,
+                "nbExecutions": 0,
+                "type": "PONCTUELLE"
+            },
+            "ressources": {
+                "nombreCoeurs": 1,
+                "nombreMachines": 1,
+                "tempsMaximal": 1200
+            },
+            "titre": "Archiver l'année 2025",
+            "type": "Tache"
+        },
+        {
+            "codeRetour": -1,
+            "commande": "",
+            "description": "Sans commande",
+            "dureeEcoulee": 0,
+            "dureePrevue": 10,
+            "echeance": "",
+            "etat": "EN_ATTENTE",
+            "id": "b61f1aff-9f09-448e-8a64-76083644ae16",
+            "journal": [
+            ],
+            "parametres": {
+            },
+            "planification": {
+                "dateDebut": "2026-12-18T08:27:43",
+                "frequence": 0,
+                "nbExecPrevues": 1,
+                "nbExecutions": 0,
+                "type": "PONCTUELLE"
+            },
+            "ressources": {
+                "nombreCoeurs": 1,
+                "nombreMachines": 1,
+                "tempsMaximal": 1200
+            },
+            "titre": "Tâche vide",
+            "type": "Tache"
+        }
+    ],
+    "format": "JobScheduler",
+    "version": 1
+}
